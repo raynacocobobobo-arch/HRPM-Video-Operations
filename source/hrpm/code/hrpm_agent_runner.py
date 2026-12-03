@@ -82,11 +82,17 @@ def plan(snapshot, mode, link, manager=None):
         pending = [t for t in tasks if not t.get('confirmed_at') and t['date'] in (day, tomorrow)]
         issues = [t for t in tasks if t['issue_open']]
         overdue = [t for t in tasks if t['date'] < day and t['execution_status'] in ('accepted', 'started')]
-        if not (pending or issues or overdue):
+        integrity = snapshot.get('integrity') or {}
+        critical, review = integrity.get('critical', 0), integrity.get('review', 0)
+        if any(type(n) is not int or n < 0 for n in (critical, review)):
+            raise ValueError('Invalid integrity counts')
+        if not (pending or issues or overdue or critical):
             return []
         key = event_key('manager', manager, day)
         return [{'key': key, 'recipient': manager, 'mode': mode, 'lines': [
-            f'今明待确认：{len(pending)} 项', f'待处理异常：{len(issues)} 项', f'近期未完成：{len(overdue)} 项'], 'link': link}]
+            f'今明待确认：{len(pending)} 项', f'待处理异常：{len(issues)} 项', f'近期未完成：{len(overdue)} 项'] + (
+                [f'数据关联严重异常：{critical} 项（人工核对）'] if critical else []
+            ) + ([f'历史记录待核对：{review} 项'] if review else []), 'link': link}]
     result = []
     for t in sorted(tasks, key=lambda x: (x['date'], str(x.get('time') or ''), x['task_id'])):
         if t['execution_status'] == 'completed':

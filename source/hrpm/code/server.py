@@ -3191,9 +3191,16 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 # Free-text exception notes remain in the authenticated human workbench.
                 for task in tasks:
                     task.pop("issue_note", None)
+                # Only aggregate integrity counts cross the existing read-only Agent boundary.
+                audit_counts = _video_integrity_audit(data)["counts"]
+                critical_codes = ("duplicate_project_row", "duplicate_project_uid",
+                    "legacy_locked_cost", "unknown_or_ambiguous_project", "missing_or_duplicate_link",
+                    "link_mismatch", "duplicate_auto_cost", "orphan_or_mismatched_cost")
+                critical = sum(audit_counts.get(code, 0) for code in critical_codes)
                 self._send_json({"schema_version": 1, "today": today, "tasks": tasks,
                     "summary": hrpm_tasks.summarize_tasks(tasks, today),
-                    "execution": hrpm_tasks.execution_summary(tasks)})
+                    "execution": hrpm_tasks.execution_summary(tasks),
+                    "integrity": {"critical": critical, "review": sum(audit_counts.values()) - critical - audit_counts.get("unassigned_project", 0)}})
             return
         if path.startswith("/qicai"):
             self._proxy_qicai(path)
