@@ -825,6 +825,115 @@ def _video_validate_link_input(data, month, day, blocks, row=None, subtask_id=No
             raise _VideoSyncConflict("不可复用其他项目或子任务的关联")
 
 
+def _video_integrity_audit(data):
+    """Read-only inventory; legacy records are reported, never guessed or repaired."""
+    from collections import defaultdict, Counter
+    assignments, nodes, costs = defaultdict(list), defaultdict(list), defaultdict(list)
+    issues = []
+    def issue(code, month, row="", link_id=""):
+        issues.append({"code": code, "month": month, "row": row, "link_id": link_id})
+    for month, m in data.get("months", {}).items():
+        projects = m.get("projects", [])
+        rows = Counter(str(p.get("row")) for p in projects)
+        uids = Counter(p.get("project_uid") or p.get("demo_project_id") for p in projects)
+        numbers = Counter(str(p.get("project_no") or "").strip() for p in projects)
+        for p in projects:
+            row = str(p.get("row"))
+            if rows[row] > 1: issue("duplicate_project_row", month, row)
+            uid = p.get("project_uid") or p.get("demo_project_id")
+            if uid and uids[uid] > 1: issue("duplicate_project_uid", month, row)
+            no = str(p.get("project_no") or "").strip()
+            if no and numbers[no] > 1: issue("duplicate_project_number", month, row)
+            for sid, container in [(None, p)] + [(st.get("id"), st) for st in p.get("subtasks", [])]:
+                for t in container.get("timeline", []):
+                    lid = t.get("link_id")
+                    if lid:
+                        nodes[str(lid)].append((month, row, sid, t.get("date"), t.get("staff")))
+                    elif t.get("staff"):
+                        issue("node_without_link", month, row)
+            for c in p.get("costs", []):
+                if c.get("source") != "排期自动": continue
+                lid = c.get("link_id")
+                if lid:
+                    costs[str(lid)].append((month, row, c.get("date"), c.get("staff_name"), c.get("subtask_id")))
+                else:
+                    issue("legacy_locked_cost" if c.get("locked") else "legacy_auto_cost", month, row)
+        for person in m.get("staff", []):
+            for a in person.get("assignments", []):
+                if a.get("kind") == "休假": continue
+                row = str(a.get("project_row") or "")
+                lid = a.get("link_id")
+                if row and rows[row] != 1: issue("unknown_or_ambiguous_project", month, row, lid or "")
+                if lid:
+                    assignments[str(lid)].append((month, row, a.get("subtask_id"), a.get("date"), person.get("name")))
+                elif row:
+                    issue("assignment_without_link", month, row)
+                else:
+                    issue("unassigned_project", month)
+    for lid in sorted(set(assignments) | set(nodes) | set(costs)):
+        aa, nn, cc = assignments[lid], nodes[lid], costs[lid]
+        ref = (aa or nn or cc)[0]
+        if len(aa) != 1 or len(nn) != 1:
+            issue("missing_or_duplicate_link", ref[0], ref[1], lid)
+        elif aa[0] != nn[0]:
+            issue("link_mismatch", ref[0], ref[1], lid)
+        if len(cc) > 1:
+            issue("duplicate_auto_cost", ref[0], ref[1], lid)
+        for m, row, day, who, sid in cc:
+            if len(aa) != 1 or aa[0] != (m, row, sid, day, who):
+                issue("orphan_or_mismatched_cost", m, row, lid)
+    return {"read_only": True, "counts": dict(Counter(i["code"] for i in issues)),
+            "total": len(issues), "issues": issues}
+
+
+def _video_transfer_assignment(data, month, source, target, old_day, new_day, link_id, expected):
+    """Perform one exact transfer inside the request's existing write lock."""
+    from copy import deepcopy
+    if source == target or not all(_valid_video_month_day(month, day) for day in (old_day, new_day)):
+        raise _VideoSyncConflict("请选择不同人员及同月有效日期")
+    m = data.get("months", {}).get(month, {})
+    people = m.get("staff", [])
+    src = [p for p in people if p.get("name") == source]
+    dst = [p for p in people if p.get("name") == target]
+    if len(src) != 1 or len(dst) != 1 or dst[0].get("suspended") or data.get("staff_profiles", {}).get(target, {}).get("suspended"):
+        raise _VideoSyncConflict("人员不存在、重复或已暂停")
+    src, dst = src[0], dst[0]
+    if not link_id or not isinstance(expected, dict):
+        raise _VideoSyncConflict("旧排期缺少明确关联，请先核对")
+    hits = [a for a in src.get("assignments", []) if a.get("link_id") == link_id and a.get("date") == old_day]
+    if len(hits) != 1:
+        raise _VideoSyncConflict("原排期不存在或已变更，请刷新")
+    a = hits[0]
+    keys = ("date", "start", "end", "time", "kind", "content", "project_row", "subtask_id", "task_id", "task_revision", "billing", "custom_amount", "equipment", "break_type", "break_custom", "time_slot")
+    if any(a.get(k) != expected.get(k) for k in keys):
+        raise _VideoSyncConflict("原排期已变更，请刷新")
+    if a.get("subtask_id") is not None or a.get("kind") == "休假":
+        raise _VideoSyncConflict("子任务请在项目排期调整，休假不可转派")
+    _video_validate_link_input(data, month, old_day, [a], employee=source)
+    projects = [p for p in m.get("projects", []) if str(p.get("row")) == str(a.get("project_row"))]
+    if len(projects) != 1:
+        raise _VideoSyncConflict("关联项目不唯一")
+    p = projects[0]
+    # Work on the request-local snapshot; save exactly once after both cost rebuilds succeed.
+    new = deepcopy(a)
+    new["date"] = new_day
+    new["billing"] = "自动"
+    new["custom_amount"] = ""
+    new["equipment"] = "公司提供"
+    src["assignments"].remove(a)
+    dst.setdefault("assignments", []).append(new)
+    _upsert_project_timeline_node(p, new_day, link_id, target, new.get("start", ""),
+                                  new.get("end", ""), new.get("kind", ""), new.get("content", ""))
+    for who, day, person in ((source, old_day, src), (target, new_day, dst)):
+        _auto_sync_staff_costs(data, month, day, who, [x for x in person["assignments"] if x.get("date") == day])
+        _recompute_video_staff_member(person)
+    _sync_video_project_dates(p)
+    if new_day not in m.setdefault("dates", []):
+        m["dates"].append(new_day)
+        m["dates"].sort()
+    return new
+
+
 def _auto_sync_staff_costs(vdata, month, day, name, blocks):
     """保存排期后自动同步到关联项目的成本统计"""
     import random
@@ -3514,6 +3623,11 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 else:
                     vdata = hrpm_staff.project_staff_data(_ensure_video_defaults(load_video_data_file()))
                 self._send_json(vdata)
+                return
+            elif path == "/api/video-schedule/integrity-audit":
+                if not self._is_admin():
+                    self._send_json({"error": "仅管理员可查看数据巡检"}, 403); return
+                self._send_json(_video_integrity_audit(load_video_data_file()))
                 return
             elif path == "/api/video-schedule/communications":
                 if not self._is_admin():
@@ -6430,6 +6544,21 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 self._send_json({"error": str(e)}, 500)
             return
 
+
+        if path == "/api/video-schedule/staff-transfer":
+            try:
+                body = self._read_body()
+                data = load_video_data_file()
+                _video_transfer_assignment(data, str(body.get("month", "")), str(body.get("source", "")),
+                    str(body.get("target", "")), str(body.get("old_date", "")), str(body.get("new_date", "")),
+                    str(body.get("link_id", "")), body.get("expected"))
+                save_video_data_file(data)
+                self._send_json({"success": True})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
+            except Exception as e:
+                self._send_json({"error": str(e)}, 500)
+            return
 
         if path == "/api/video-schedule/staff-day-move":
             try:
