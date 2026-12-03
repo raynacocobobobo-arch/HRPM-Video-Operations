@@ -1400,20 +1400,15 @@ def _enrich_video_links(data):
     _ensure_video_defaults(data)
     for month, mdata in data.get("months", {}).items():
         projects = mdata.get("projects", [])
-        row_map = {str(p.get("row")): p for p in projects}
-        name_map = {str(p.get("name", "")): p for p in projects if p.get("name")}
+        from collections import Counter
+        row_counts = Counter(str(p.get("row")) for p in projects)
+        row_map = {str(p.get("row")): p for p in projects if row_counts[str(p.get("row"))] == 1}
         for p in projects:
             p["staff_by_date"] = {}
         for s in mdata.get("staff", []):
             for a in s.get("assignments", []):
                 prow = str(a.get("project_row", "") or "")
                 proj = row_map.get(prow) if prow else None
-                if not proj and not prow:
-                    content = str(a.get("content", ""))
-                    # conservative text match: longest project names first
-                    for pname, pp in sorted(name_map.items(), key=lambda kv: len(kv[0]), reverse=True):
-                        if pname and pname in content:
-                            proj = pp; prow = str(pp.get("row")); break
                 if proj:
                     a["project_row"] = int(prow) if prow.isdigit() else prow
                     a["project_name"] = proj.get("name", "")
@@ -1476,7 +1471,7 @@ def _upsert_staff_assignment(person, day, link_id, start, end, kind, content, pr
     for a in person["assignments"]:
         if a.get("link_id") == link_id:
             continue
-        if subtask_id is None and not a.get("link_id") and a.get("date") == day and str(a.get("project_row", "") or "") == str(prow):
+        if subtask_id is None and a.get("subtask_id") is None and not a.get("link_id") and a.get("date") == day and str(a.get("project_row", "") or "") == str(prow):
             continue  # 旧的无 link_id 记录视为同一条，升级为带 link_id（仅父层）
         kept.append(a)
     rec = {"date": day, "time": (start + "-" + end).strip("-"), "start": start, "end": end,
@@ -6530,7 +6525,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                         "project_row": int(prow) if prow.isdigit() else prow, "project_name": pname,
                         "time_slot": time_slot,
                         "break_type": break_type, "break_custom": break_custom,
-                        "billing": str(b.get("billing") or "自动"), "custom_amount": str(b.get("custom_amount") or ""),
+                        "billing": str(b.get("billing") or "自动"), "custom_amount": str(b["custom_amount"]) if b.get("custom_amount") is not None else "",
                         "equipment": str(b.get("equipment") or "公司提供"),
                         "link_id": link_id,
                     })

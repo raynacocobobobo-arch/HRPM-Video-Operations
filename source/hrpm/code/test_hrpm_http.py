@@ -132,7 +132,23 @@ def main():
             after = req("task-workbench", 200, "a")["tasks"][0]
             assert after["revision"] == task["revision"] + 1 and after["execution_status"] == "pending"
             assert svc.load_video_data_file()["months"][month]["projects"][0]["amount"] == 5000
-            print("PASS: isolated HRPM HTTP confirmation/feedback/Agent checks")
+            # No name-based association in read view, even if text contains a project name.
+            with svc._VIDEO_WRITE_LOCK:
+                d = svc.load_video_data_file()
+                d["months"][month]["staff"][0]["assignments"].append(
+                    {"date": today, "kind": "其他", "content": "虚构测试项目 内部事项"})
+                svc.save_video_data_file(d)
+            admin_data = req("data", 200, "admin")
+            extra = next(a for s in admin_data["months"][month]["staff"] for a in s["assignments"]
+                         if a["content"] == "虚构测试项目 内部事项")
+            assert not extra.get("project_row")
+            req("integrity-audit", 403, "a")
+            before = Path(svc.VIDEO_DATA_FILE).read_bytes()
+            audit = req("integrity-audit", 200, "admin")
+            assert audit["read_only"] and audit["counts"]["unassigned_project"] >= 1
+            assert Path(svc.VIDEO_DATA_FILE).read_bytes() == before
+            assert req("agent-workbench", 200, token=token)["integrity"]["critical"] >= 1
+            print("PASS: isolated HRPM HTTP confirmation/feedback/Agent/audit checks")
         finally:
             httpd.shutdown()
             httpd.server_close()
