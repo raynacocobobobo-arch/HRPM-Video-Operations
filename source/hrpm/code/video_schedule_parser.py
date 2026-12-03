@@ -3,6 +3,7 @@
 """Parse 恩万视频部排期 Excel into normalized JSON for dashboard use."""
 import json
 import re
+import posixpath
 import zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, date
@@ -59,8 +60,10 @@ def workbook_sheets(z):
     for s in wb.findall('main:sheets/main:sheet', NS):
         rid = s.attrib['{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id']
         target = id_to_target[rid]
-        if not target.startswith('xl/'):
-            target = 'xl/' + target
+        if target.startswith('/'):
+            target = posixpath.normpath(target.lstrip('/'))
+        elif not target.startswith('xl/'):
+            target = posixpath.normpath(posixpath.join('xl', target))
         sheets.append((s.attrib['name'], target))
     return sheets
 
