@@ -1,0 +1,41 @@
+// Pure mock-API regression tests, no network or real business data.
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const {randomUUID} = require('node:crypto');
+const map = new Map();
+const sandbox = {URL, crypto:{randomUUID}, localStorage:{getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)},navigator:{locks:{request:async(k,fn)=>fn()}}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'hrpm-demo-v7.js'),'utf8'),sandbox);
+async function main(){
+ const api=sandbox.HRPMDemo,staff=api.fixtureEmployee,today=api.today;
+ const read=(role,ep)=>api.request(role,staff,'/api/video-schedule/'+ep);
+ const post=(role,ep,b)=>api.request(role,staff,'/api/video-schedule/'+ep,{method:'POST',body:JSON.stringify(b)});
+ let st=await read('staff','task-workbench'),task=st.tasks.find(t=>t.date===today&&t.kind==='拍摄');
+ assert.equal(task.project_no,'DEMO-V7-001');
+ await post('staff','task-confirm',{task_id:task.task_id,revision:task.revision});
+ assert.ok((await read('admin','task-workbench')).tasks.find(t=>t.task_id===task.task_id).confirmed_at);
+ await post('staff','task-feedback',{task_id:task.task_id,revision:task.revision,action:'complete'});
+ assert.equal((await read('admin','task-workbench')).tasks.find(t=>t.task_id===task.task_id).execution_status,'completed');
+ let d=await read('admin','data'),pj=d.months['2026-07'].projects.find(p=>p.project_no==='DEMO-V7-001');
+ assert.equal(pj.costs.filter(c=>c.staff_name===staff&&c.date===today).reduce((sum,c)=>sum+c.amount,0),1450);
+ let publicD=await read('staff','data');
+ assert.ok(!['amount','day_rate','task_feedback','custom_amount','costs'].some(k=>JSON.stringify(publicD).includes('"'+k+'":')));
+ await post('admin','project-update',{month:'2026-07',row:pj.row,field:'amount',value:'60000'});
+ assert.ok((await read('admin','task-workbench')).tasks.find(t=>t.task_id===task.task_id).confirmed_at);
+ await post('admin','project-day-save',{month:'2026-07',row:pj.row,date:today,content:'调整',staff_blocks:[{name:staff,start:'09:00',end:'12:00',kind:'拍摄',content:'调整后的采访',link_id:'demo_link_01'}]});
+ let changed=(await read('staff','task-workbench')).tasks.find(t=>t.task_id===task.task_id);
+ assert.ok(changed&&changed.revision===task.revision+1&&!changed.confirmed_at);
+ await assert.rejects(post('staff','task-confirm',{task_id:task.task_id,revision:task.revision}));
+ await post('staff','task-feedback',{task_id:changed.task_id,revision:changed.revision,action:'issue',note:'模拟异常'});
+ assert.ok((await read('admin','task-workbench')).tasks.find(t=>t.task_id===changed.task_id).issue_open);
+ await post('admin','task-feedback',{task_id:changed.task_id,revision:changed.revision,action:'resolve'});
+ assert.ok(!(await read('staff','task-workbench')).tasks.find(t=>t.task_id===changed.task_id).issue_open);
+ await assert.rejects(post('staff','project-update',{month:'2026-07',row:pj.row,field:'amount',value:'0'}));
+ d=await read('admin','data');
+ assert.ok(d.months['2026-07'].staff.find(s=>s.name===staff).assignments.some(a=>a.subtask_id&&a.date===today));
+ await api.reset();
+ assert.ok(!(await read('staff','task-workbench')).tasks.some(t=>t.confirmed_at));
+ console.log('PASS: 13 shared mock API assertions');
+}
+main().catch(e=>{console.error(e);process.exitCode=1});
