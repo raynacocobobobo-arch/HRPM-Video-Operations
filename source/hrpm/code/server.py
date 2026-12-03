@@ -95,8 +95,8 @@ def _tp_load(pf):
     try:
         with open(pf["data_file"], "r", encoding="utf-8") as f:
             return json.load(f)
-    except Exception:
-        return {"version": "1.0", "seq": 1, "tasks": []}
+    except Exception as exc:
+        raise _VideoSyncConflict("任务数据读取失败，已禁止覆盖原文件") from exc
 
 
 def _tp_save(pf, data):
@@ -105,13 +105,7 @@ def _tp_save(pf, data):
     if os.path.exists(pf["data_file"]):
         import shutil
         shutil.copy2(pf["data_file"], pf["data_file"] + ".bak")
-    tmp = pf["data_file"] + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, pf["data_file"])
+    _write_json_atomic(pf["data_file"], data, indent=2)
 
 
 def _tp_can_access(name):
@@ -476,8 +470,7 @@ def _save_project_center(data):
     if os.path.exists(PROJECT_CENTER_DATA_FILE):
         import shutil
         shutil.copy2(PROJECT_CENTER_DATA_FILE, os.path.join(d, "data.json.bak." + datetime.now().strftime("%Y%m%d_%H%M%S_%f")))
-    with open(PROJECT_CENTER_DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+    _write_json_atomic(PROJECT_CENTER_DATA_FILE, data)
 
 def _load_venues():
     if not os.path.exists(VENUE_DATA_FILE):
@@ -540,14 +533,29 @@ def _load_communications():
     with open(COMMUNICATIONS_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
+def _write_json_atomic(path, data, indent=1):
+    directory = os.path.dirname(path) or "."
+    fd, tmp = tempfile.mkstemp(prefix=".hrpm_", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=indent, allow_nan=False)
+            f.flush()
+            os.fsync(f.fileno())
+        if os.path.exists(path):
+            os.chmod(tmp, os.stat(path).st_mode & 0o777)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
 def _save_communications(data):
     d = os.path.dirname(COMMUNICATIONS_FILE)
     os.makedirs(d, exist_ok=True)
     if os.path.exists(COMMUNICATIONS_FILE):
         import shutil
         shutil.copy2(COMMUNICATIONS_FILE, os.path.join(d, "communications.json.bak." + datetime.now().strftime("%Y%m%d_%H%M%S_%f")))
-    with open(COMMUNICATIONS_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+    _write_json_atomic(COMMUNICATIONS_FILE, data)
 
 def _load_ai_config():
     """运行时从 Hermes config.yaml 读 DeepSeek 接口配置（key 不落代码、不外泄）。"""
@@ -855,12 +863,12 @@ def _auto_sync_staff_costs(vdata, month, day, name, blocks):
             if sub_name:
                 note = f"[子任务·{sub_name}] {note}"
             
-            cost_id = "auto_" + datetime.now().strftime("%Y%m%d%H%M%S") + str(random.randint(100, 999))
+            cost_id = "auto_" + secrets.token_hex(16)
             entry = {
                 "id": cost_id,
                 "date": day,
                 "category": "人力成本",
-                "subcategory": "自有" if "兼职" not in name else "兼职",
+                "subcategory": "兼职" if profile.get("employment") == "兼职" or "兼职" in name else "自有",
                 "amount": round(amount, 2),
                 "note": note,
                 "source": "排期自动",
@@ -1143,6 +1151,16 @@ def _ensure_video_defaults(data):
             _ensure_video_staff_profile(data, name, employment)
     return data
 
+def _protected_video_import_months(old_data, new_data):
+    protected = []
+    for month in new_data.get("months", {}):
+        old = old_data.get("months", {}).get(month, {})
+        if (any(p.get("costs") or p.get("subtasks") or p.get("created_at") or p.get("updated_at") or any(t.get("link_id") or t.get("staff") for t in p.get("timeline", [])) for p in old.get("projects", []))
+                or any(person.get("suspended") or any(a.get("source") in ("manual", "项目排期", "子任务排期") or a.get("link_id") or a.get("project_row") or a.get("subtask_id") is not None for a in person.get("assignments", [])) for person in old.get("staff", []))):
+            protected.append(month)
+    return sorted(protected)
+
+
 def _enrich_video_links(data):
     _ensure_video_defaults(data)
     for month, mdata in data.get("months", {}).items():
@@ -1155,15 +1173,15 @@ def _enrich_video_links(data):
             for a in s.get("assignments", []):
                 prow = str(a.get("project_row", "") or "")
                 proj = row_map.get(prow) if prow else None
-                if not proj:
+                if not proj and not prow:
                     content = str(a.get("content", ""))
                     # conservative text match: longest project names first
                     for pname, pp in sorted(name_map.items(), key=lambda kv: len(kv[0]), reverse=True):
                         if pname and pname in content:
                             proj = pp; prow = str(pp.get("row")); break
                 if proj:
-                    a.setdefault("project_row", int(prow) if prow.isdigit() else prow)
-                    a.setdefault("project_name", proj.get("name", ""))
+                    a["project_row"] = int(prow) if prow.isdigit() else prow
+                    a["project_name"] = proj.get("name", "")
                     _sbcontent = a.get("content", "")
                     if a.get("subtask_name"):
                         _sbcontent = (str(_sbcontent) + "·" + str(a.get("subtask_name"))).strip("·")
@@ -3304,6 +3322,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                         if not name:
                             continue
                         for a in s.get("assignments", []):
+                            if a.get("kind") == "休假":
+                                continue
                             d = str(a.get("date", "")).strip()
                             if d:
                                 _settle_row(name)["days"].add(d)
@@ -5041,7 +5061,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 now = datetime.now()
                 summary, err = _ai_summarize_communication(source_text)
                 comm = {
-                    "id": "comm_" + now.strftime("%Y%m%d%H%M%S") + str(random.randint(1000, 9999)),
+                    "id": "comm_" + secrets.token_hex(16),
                     "project_name": name,
                     "month": month,
                     "row": row,
@@ -5105,7 +5125,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     self._send_json({"error": "项目不存在"}, 404); return
                 costs = proj.setdefault("costs", [])
                 import random
-                cost_id = "cost_" + datetime.now().strftime("%Y%m%d%H%M%S") + str(random.randint(1000, 9999))
+                cost_id = "cost_" + secrets.token_hex(16)
                 cost_entry = {
                     "id": cost_id,
                     "date": date,
@@ -6019,21 +6039,23 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     break_type = str(b.get("break_type", "") or "").strip()
                     break_custom = str(b.get("break_custom", "") or "").strip()
                     # Auto-match: if content contains a known project name, use it
-                    if content and (not prow or not pname):
+                    if content and not prow:
                         # Sort by name length descending to match most specific first
                         for pn in sorted(proj_by_name.keys(), key=len, reverse=True):
                             if pn in content:
                                 prow = proj_by_name[pn]
                                 pname = pn
                                 break
-                    if prow and prow in projects:
+                    if prow and prow not in projects:
+                        self._send_json({"error": "关联项目不存在，请刷新并重新选择项目"}, 409); return
+                    if prow:
                         pname = projects[prow].get("name", "")
                     # 防御性剥离历史残留的「项目名｜」前缀（v3.52 及以前 staff-day-save 曾自动拼接，导致地点/任务与关联项目重复）；剥后为空则保留原文
                     if pname and (content == pname or content.startswith(pname + "｜") or content.startswith(pname + "|")):
                         _nc = content[len(pname):].lstrip("｜|:： \t")
                         if _nc:
                             content = _nc
-                    link_id = str(b.get("link_id", "") or "").strip()
+                    link_id = str(b.get("link_id", "") or "").strip() if prow else ""
                     if prow and not link_id:
                         link_id = _new_link_id()
                     if not (start or end or content or prow):
@@ -6142,6 +6164,12 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 new_data = parse_workbook(upload_path)
                 if not any(m.get("dates") for m in new_data.get("months", {}).values()):
                     self._send_json({"error": "Excel 未识别到有效排期日期，原数据未修改"}, 400); return
+                # Existing linked records depend on project row numbers; a workbook may reorder them.
+                # Do not replace months containing records that cannot be losslessly reconciled.
+                if old_data:
+                    protected_months = _protected_video_import_months(old_data, new_data)
+                    if protected_months:
+                        self._send_json({"error": "以下月份含人工或关联排期、成本等记录，禁止覆盖导入：" + "、".join(protected_months)}, 409); return
                 # 保留已手动修改的负责人/进度/优先级/备注 + 人员资料 + 人工小时排期
                 if old_data:
                     new_data["staff_profiles"] = old_data.get("staff_profiles", {})
