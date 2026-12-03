@@ -773,6 +773,58 @@ def _parse_rate(rate_str, equipment=False):
         return int(parts[1])
     return int(parts[0])
 
+def _video_locked_cost_links(project, day, name, blocks):
+    """Locked auto costs belong to one exact task; never infer legacy allocation."""
+    from collections import Counter
+    links = Counter(str(b.get("link_id") or "") for b in blocks)
+    locked = set()
+    for c in project.get("costs", []):
+        if not (c.get("locked") and c.get("source") == "排期自动"
+                and c.get("staff_name") == name and c.get("date") == day):
+            continue
+        lid = str(c.get("link_id") or "")
+        if not lid or links[lid] != 1 or lid in locked:
+            raise _VideoSyncConflict("存在锁定的排期成本，无法唯一关联当前任务；请先核对成本")
+        locked.add(lid)
+    return locked
+
+
+def _video_validate_link_input(data, month, day, blocks, row=None, subtask_id=None, employee=None):
+    """Only reuse an existing link in its original editable scope; reject duplicates."""
+    seen = set()
+    for b in blocks:
+        lid = str(b.get("link_id") or "").strip()
+        if not lid:
+            continue
+        if lid in seen:
+            raise _VideoSyncConflict("重复的排期关联 ID，请刷新后重试")
+        seen.add(lid)
+        assignments, nodes = [], []
+        for m, md in data.get("months", {}).items():
+            for person in md.get("staff", []):
+                for a in person.get("assignments", []):
+                    if str(a.get("link_id") or "") == lid:
+                        assignments.append((m, person.get("name"), a))
+            for p in md.get("projects", []):
+                containers = [(None, p)] + [(st.get("id"), st) for st in p.get("subtasks", [])]
+                for sid, container in containers:
+                    for t in container.get("timeline", []):
+                        if str(t.get("link_id") or "") == lid:
+                            nodes.append((m, str(p.get("row")), sid, t))
+        if len(assignments) != 1 or len(nodes) != 1:
+            raise _VideoSyncConflict("排期关联不存在或重复，请先核对")
+        am, who, a = assignments[0]
+        nm, nr, ns, t = nodes[0]
+        if (am != month or nm != month or a.get("date") != day or t.get("date") != day
+                or str(a.get("project_row")) != nr or a.get("subtask_id") != ns or t.get("staff") != who):
+            raise _VideoSyncConflict("排期关联不一致，请先核对")
+        if employee is not None:
+            if who != employee or ns is not None:
+                raise _VideoSyncConflict("不可编辑其他人员或子任务的关联")
+        elif nr != str(row) or ns != subtask_id:
+            raise _VideoSyncConflict("不可复用其他项目或子任务的关联")
+
+
 def _auto_sync_staff_costs(vdata, month, day, name, blocks):
     """保存排期后自动同步到关联项目的成本统计"""
     import random
@@ -788,6 +840,8 @@ def _auto_sync_staff_costs(vdata, month, day, name, blocks):
         prow = str(b.get("project_row", "") or "").strip()
         if not prow: continue
         synced.setdefault(prow, []).append(b)
+    locked_by_row = {str(p.get("row")): _video_locked_cost_links(
+        p, day, name, synced.get(str(p.get("row")), [])) for p in projects}
     # ① 全局清理：删除该员工此日期所有项目的旧自动条目（锁定条目不删）。
     #    这样员工从某项目/子任务被移除后，孤儿成本也能一并清掉，不再残留。
     for proj in projects:
@@ -805,11 +859,9 @@ def _auto_sync_staff_costs(vdata, month, day, name, blocks):
         proj = next((p for p in projects if str(p.get("row", "")) == prow), None)
         if not proj: continue
         costs = proj.setdefault("costs", [])
-        # 如果已有此员工+日期+项目的锁定条目，跳过自动生成（保留手动修改）
-        if any(c.get("locked") and c.get("staff_name") == name and c.get("date") == day for c in costs):
-            continue
-        
         for b in pblocks:
+            if str(b.get("link_id") or "") in locked_by_row[prow]:
+                continue
             start = str(b.get("start", "")).strip()
             end = str(b.get("end", "")).strip()
             break_type = str(b.get("break_type", "")).strip()
@@ -880,6 +932,10 @@ def _auto_sync_staff_costs(vdata, month, day, name, blocks):
             }
             if sub_name:
                 entry["subtask_name"] = sub_name
+            if b.get("link_id"):
+                entry["link_id"] = b["link_id"]
+            if b.get("subtask_id") is not None:
+                entry["subtask_id"] = b["subtask_id"]
             costs.append(entry)
         
         proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -5436,6 +5492,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 cost_entry = next((c for c in costs if c.get("id") == cost_id), None)
                 if not cost_entry:
                     self._send_json({"error": "成本记录不存在"}, 404); return
+                if cost_entry.get("source") == "排期自动" and date and date != cost_entry.get("date"):
+                    self._send_json({"error": "自动成本日期须通过排期调整；请先处理锁定成本"}, 409); return
                 if date:
                     cost_entry["date"] = date
                 if category:
@@ -5583,6 +5641,10 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     new_links = {t.get("link_id") for t in proposed_timeline if t.get("link_id")}
                     if old_links - new_links:
                         self._send_json({"error": "存在关联人员排期，请在排期编辑中解除关联后再保存"}, 409); return
+                    old_nodes = {t.get("link_id"): (t.get("date"), t.get("content")) for t in proj.get("timeline", []) if t.get("link_id")}
+                    new_nodes = {t.get("link_id"): (t.get("date"), t.get("content")) for t in proposed_timeline if t.get("link_id")}
+                    if old_nodes != new_nodes or len(new_links) != sum(bool(t.get("link_id")) for t in proposed_timeline):
+                        self._send_json({"error": "关联节点日期或内容请在排期编辑中修改"}, 409); return
                     proj["timeline"] = proposed_timeline
                 _sync_video_project_dates(proj)
                 proj["updated_at"] = now_ts
@@ -5706,6 +5768,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 if not proj:
                     self._send_json({"error": "项目不存在"}, 404); return
                 staff = mdata.setdefault("staff", [])
+                _video_validate_link_input(vdata, month, day, staff_blocks, row=row)
                 # 1. 记录旧关联 link_id（用于删除不再安排的人员排期）
                 old_link_ids = {t.get("link_id") for t in (proj.get("timeline") or []) if str(t.get("date", "")).strip() == day and t.get("link_id")}
                 # 2. 重建项目当天时间线：纯文本节点 + 关联员工节点
@@ -5777,6 +5840,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "project": proj})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
@@ -5912,6 +5977,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 if idx >= len(subtasks):
                     self._send_json({"error": "子任务不存在"}, 404); return
                 deleted_id = subtasks[idx].get("id")
+                if deleted_id is None and any(t.get("staff") or t.get("link_id") for t in subtasks[idx].get("timeline", [])):
+                    raise _VideoSyncConflict("子任务关联缺少稳定 ID，请先核对")
                 subtasks.pop(idx)
                 # 删除该子任务关联的人员排期（按稳定 id，避免索引错位）
                 if deleted_id is not None:
@@ -5927,6 +5994,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_video_data_file(vdata)
                 self._send_json({"success": True})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
@@ -5957,6 +6026,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 st["id"] = st_id
                 stname = str(st.get("name", "") or "").strip()
                 staff = mdata.setdefault("staff", [])
+                _video_validate_link_input(vdata, month, day, staff_blocks, row=row, subtask_id=st_id)
                 # 1. 重建子任务当天 timeline：纯文本 + 关联员工节点
                 st["timeline"] = [t for t in (st.get("timeline") or []) if str(t.get("date", "")).strip() != day]
                 for line in [x.strip() for x in content.replace("；", "\n").replace(";", "\n").splitlines() if x.strip()]:
@@ -6019,6 +6089,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "subtask": st})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
@@ -6299,17 +6371,12 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     person = {"name": name, "assignments": []}
                     staff.append(person)
                     _ensure_video_staff_profile(vdata, name, "兼职" if "兼职" in name else "全职")
+                _video_validate_link_input(vdata, month, day, blocks or [], employee=name)
                 # 单日编辑应展示/保存该员工当天全部时间段；保存时覆盖当天所有旧记录（含Excel原始记录），否则无法删除/修改原排期。
                 old_day_assignments = [a for a in person.setdefault("assignments", []) if a.get("date") == day]
                 # 保留子任务排期：子任务归子任务编辑器管，人员侧整日覆盖不删子任务条目
                 assignments = [a for a in person.setdefault("assignments", []) if a.get("date") != day or a.get("subtask_id") is not None]
                 projects = {str(p.get("row")): p for p in mdata.get("projects", [])}
-                # Build reverse index: project name → row
-                proj_by_name = {}
-                for p in mdata.get("projects", []):
-                    pn = (p.get("name") or "").strip()
-                    if pn:
-                        proj_by_name[pn] = str(p.get("row"))
                 for b in blocks or []:
                     start = str(b.get("start", "")).strip()
                     end = str(b.get("end", "")).strip()
@@ -6320,14 +6387,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     time_slot = str(b.get("time_slot", "") or "").strip()
                     break_type = str(b.get("break_type", "") or "").strip()
                     break_custom = str(b.get("break_custom", "") or "").strip()
-                    # Auto-match: if content contains a known project name, use it
-                    if content and not prow:
-                        # Sort by name length descending to match most specific first
-                        for pn in sorted(proj_by_name.keys(), key=len, reverse=True):
-                            if pn in content:
-                                prow = proj_by_name[pn]
-                                pname = pn
-                                break
+                    # Explicit project_row only; task text is not an identity.
                     if prow and prow not in projects:
                         self._send_json({"error": "关联项目不存在，请刷新并重新选择项目"}, 409); return
                     if prow:
@@ -6364,6 +6424,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 _auto_sync_staff_costs(vdata, month, day, name, [a for a in person.get("assignments", []) if a.get("date") == day])
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "staff": person})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
@@ -6392,6 +6454,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 targets = [a for a in targets if a.get("subtask_id") is None]
                 if not targets:
                     self._send_json({"error": "该日期仅剩子任务排期，请到项目排期的子任务里编辑"}, 400); return
+                _video_validate_link_input(vdata, month, old_day, targets, employee=name)
                 for a in targets:
                     a["date"] = new_day
                     a["source"] = a.get("source") or "manual"
@@ -6416,6 +6479,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     mdata["dates"].append(new_day); mdata["dates"] = sorted(mdata["dates"])
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "staff": person})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
