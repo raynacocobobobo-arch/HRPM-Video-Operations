@@ -830,8 +830,9 @@ def _video_integrity_audit(data):
     from collections import defaultdict, Counter
     assignments, nodes, costs = defaultdict(list), defaultdict(list), defaultdict(list)
     issues = []
-    def issue(code, month, row="", link_id=""):
-        issues.append({"code": code, "month": month, "row": row, "link_id": link_id})
+    def issue(code, month, row="", link_id="", employee="", day="", cost_id=""):
+        issues.append({"code": code, "month": month, "row": row, "link_id": link_id,
+                       "employee": employee or "", "date": day or "", "cost_id": cost_id or ""})
     for month, m in data.get("months", {}).items():
         projects = m.get("projects", [])
         rows = Counter(str(p.get("row")) for p in projects)
@@ -850,26 +851,26 @@ def _video_integrity_audit(data):
                     if lid:
                         nodes[str(lid)].append((month, row, sid, t.get("date"), t.get("staff")))
                     elif t.get("staff"):
-                        issue("node_without_link", month, row)
+                        issue("node_without_link", month, row, employee=t.get("staff"), day=t.get("date"))
             for c in p.get("costs", []):
                 if c.get("source") != "排期自动": continue
                 lid = c.get("link_id")
                 if lid:
                     costs[str(lid)].append((month, row, c.get("date"), c.get("staff_name"), c.get("subtask_id")))
                 else:
-                    issue("legacy_locked_cost" if c.get("locked") else "legacy_auto_cost", month, row)
+                    issue("legacy_locked_cost" if c.get("locked") else "legacy_auto_cost", month, row, employee=c.get("staff_name"), day=c.get("date"), cost_id=c.get("id"))
         for person in m.get("staff", []):
             for a in person.get("assignments", []):
                 if a.get("kind") == "休假": continue
                 row = str(a.get("project_row") or "")
                 lid = a.get("link_id")
-                if row and rows[row] != 1: issue("unknown_or_ambiguous_project", month, row, lid or "")
+                if row and rows[row] != 1: issue("unknown_or_ambiguous_project", month, row, lid or "", person.get("name"), a.get("date"))
                 if lid:
                     assignments[str(lid)].append((month, row, a.get("subtask_id"), a.get("date"), person.get("name")))
                 elif row:
-                    issue("assignment_without_link", month, row)
+                    issue("assignment_without_link", month, row, employee=person.get("name"), day=a.get("date"))
                 else:
-                    issue("unassigned_project", month)
+                    issue("unassigned_project", month, employee=person.get("name"), day=a.get("date"))
     for lid in sorted(set(assignments) | set(nodes) | set(costs)):
         aa, nn, cc = assignments[lid], nodes[lid], costs[lid]
         ref = (aa or nn or cc)[0]
@@ -881,7 +882,7 @@ def _video_integrity_audit(data):
             issue("duplicate_auto_cost", ref[0], ref[1], lid)
         for m, row, day, who, sid in cc:
             if len(aa) != 1 or aa[0] != (m, row, sid, day, who):
-                issue("orphan_or_mismatched_cost", m, row, lid)
+                issue("orphan_or_mismatched_cost", m, row, lid, who, day)
     return {"read_only": True, "counts": dict(Counter(i["code"] for i in issues)),
             "total": len(issues), "issues": issues}
 
