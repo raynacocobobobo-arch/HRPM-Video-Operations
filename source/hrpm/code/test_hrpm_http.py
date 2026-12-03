@@ -20,7 +20,7 @@ def main():
         root = Path(tmp)
         code = root / "code"
         code.mkdir()
-        for name in ("server.py", "hrpm_task_confirmation.py", "video_schedule_parser.py"):
+        for name in ("server.py", "hrpm_task_confirmation.py", "hrpm_staff_view.py", "video_schedule_parser.py"):
             shutil.copy2(SOURCE / name, code / name)
         # All source paths and home-relative paths resolve to temporary storage.
         os.environ["HOME"] = str(root)
@@ -35,6 +35,8 @@ def main():
         spec.loader.exec_module(svc)
         assert Path(svc.VIDEO_DIR).resolve().is_relative_to(root.resolve())
         Path(svc.VIDEO_DIR).mkdir(parents=True)
+        Path(svc.VIDEO_DASHBOARD_FILE).write_text("ADMIN TEST PAGE", encoding="utf-8")
+        Path(svc.VIDEO_STAFF_FILE).write_text("STAFF TEST PAGE", encoding="utf-8")
         today = svc._video_today()
         month = today[:7]
         data = {"months": {month: {"dates": [today], "projects": [
@@ -47,7 +49,8 @@ def main():
         svc.sessions = {"a": {"name": "测试甲", "role": "viewer"},
                         "b": {"name": "测试乙", "role": "viewer"},
                         "admin": {"name": "测试管理", "role": "admin"},
-                        "client": {"name": "测试甲方", "role": "client"}}
+                        "client": {"name": "测试甲方", "role": "client"},
+                        "unknown": {"name": "未关联账号", "role": "viewer"}}
         httpd = svc.ThreadingServer(("127.0.0.1", 0), svc.CRMHandler)
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()
@@ -74,6 +77,23 @@ def main():
             req("agent-workbench", 503)
             req("task-workbench", 401)
             req("task-workbench", 403, "client")
+            req("data", 403, "client")
+            req("data", 403, "unknown")
+            req("communications", 403, "a")
+            req("settlement", 403, "a")
+            req("project-update", 403, "a", {"month": month, "row": 8, "field": "amount", "value": 0})
+            public = req("data", 200, "a")
+            assert public["amount_hidden"] is True and "amount" not in public["months"][month]["projects"][0]
+            assert "custom_amount" not in public["months"][month]["staff"][0]["assignments"][0]
+            assert req("data", 200, "admin")["months"][month]["projects"][0]["amount"] == 5000
+            for session, expected in (("a", b"STAFF TEST PAGE"), ("admin", b"ADMIN TEST PAGE")):
+                conn = http.client.HTTPConnection("127.0.0.1", httpd.server_address[1], timeout=10)
+                try:
+                    conn.request("GET", "/video-schedule", headers={"Cookie": "session=" + session})
+                    response = conn.getresponse()
+                    assert response.status == 200 and response.read() == expected
+                finally:
+                    conn.close()
             own = req("task-workbench", 200, "a")["tasks"]
             assert len(own) == 1 and own[0]["employee"] == "测试甲"
             assert "amount" not in own[0] and "custom_amount" not in own[0]

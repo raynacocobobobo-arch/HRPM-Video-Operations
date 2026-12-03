@@ -10,6 +10,7 @@ import threading, tempfile
 from functools import wraps
 import expense_flow as ef
 import hrpm_task_confirmation as hrpm_tasks
+import hrpm_staff_view as hrpm_staff
 
 CRM_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(CRM_DIR, "sales_funnel.json")
@@ -19,6 +20,7 @@ DASHBOARD_FILE = os.path.join(CRM_DIR, "dashboard_live.html")
 VIDEO_DIR = os.path.expanduser("~/.hermes/crm/video-dept")
 VIDEO_DATA_FILE = os.path.join(VIDEO_DIR, "video_schedule_data.json")
 VIDEO_DASHBOARD_FILE = os.path.join(VIDEO_DIR, "video_schedule_dashboard.html")
+VIDEO_STAFF_FILE = os.path.join(VIDEO_DIR, "video_schedule_staff.html")
 VIDEO_UPLOAD_DIR = os.path.join(VIDEO_DIR, "uploads")
 PUBLISH_DIR = os.path.expanduser("~/.hermes/crm/medical-publish")
 PUBLISH_DATA_FILE = os.path.join(PUBLISH_DIR, "publish_tracker_data.json")  # legacy, kept for migration/backups
@@ -1668,8 +1670,16 @@ class CRMHandler(BaseHTTPRequestHandler):
         return self._session_info() is not None
 
     def _check_video_auth(self):
-        """视频部 HRPM：走统一账号体系"""
+        """Authentication only; authorization is checked separately."""
         return self._session_info() is not None
+
+    def _can_access_video(self):
+        info = self._session_info() or {}
+        if info.get("role") == "admin" and info.get("name"):
+            return True
+        if info.get("role") != "viewer":
+            return False
+        return hrpm_staff.can_access(load_video_data_file(), info)
 
     def _check_hospital_auth(self):
         """医院账号运营发布台账独立 Cookie 验证；不复用婚礼CRM/HRPM密码。"""
@@ -3108,6 +3118,9 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
             if not self._check_video_auth():
                 self._require_video_auth(api=path.startswith("/api/"))
                 return
+            if not self._can_access_video():
+                self._send_json({"error": "仅已关联排期的内部员工及管理员可访问HRPM"}, 403)
+                return
         # 医院账号运营发布台账使用独立登录；不复用婚礼CRM/HRPM Cookie
         elif path == "/hospital-publish" or path == "/api/hospital-publish/data":
             if not self._check_hospital_auth():
@@ -3151,13 +3164,16 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
             elif path == "/crm" or path == "/dashboard_live.html":
                 self._send_html(DASHBOARD_FILE)
             elif path == "/video-schedule":
+                page_file = VIDEO_DASHBOARD_FILE if self._is_admin() else VIDEO_STAFF_FILE
+                if not os.path.isfile(page_file):
+                    self._send_json({"error": "HRPM界面尚未安装，请联系管理员"}, 503); return
+                with open(page_file, "rb") as f:
+                    content = f.read()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
                 self.send_header("Pragma", "no-cache")
                 self.send_header("Expires", "0")
-                with open(VIDEO_DASHBOARD_FILE, "rb") as f:
-                    content = f.read()
                 self.send_header("Content-Length", str(len(content)))
                 self.end_headers()
                 self.wfile.write(content)
@@ -3373,7 +3389,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     self._send_json({"error": "仅内部员工可查看任务确认"}, 403); return
                 with _VIDEO_WRITE_LOCK:
                     data = load_video_data_file()
-                    if role != "admin" and not any(s.get("name") == employee for m in data.get("months", {}).values() for s in m.get("staff", [])):
+                    if not hrpm_staff.can_access(data, info):
                         self._send_json({"error": "登录账号尚未关联排期人员"}, 403); return
                     if hrpm_tasks.needs_initialization(data):
                         save_video_data_file(data)
@@ -3382,11 +3398,10 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     self._send_json({"employee": employee, "is_admin": role == "admin", "today": today, "tasks": tasks, "summary": hrpm_tasks.summarize_tasks(tasks, today), "execution": hrpm_tasks.execution_summary(tasks)})
                 return
             elif path == "/api/video-schedule/data":
-                vdata = get_video_data_enriched()
-                info = self._session_info()
-                if info and info.get("role") != "admin":
-                    _scrub_video_amounts(vdata)
-                    vdata["amount_hidden"] = True
+                if self._is_admin():
+                    vdata = get_video_data_enriched()
+                else:
+                    vdata = hrpm_staff.project_staff_data(_ensure_video_defaults(load_video_data_file()))
                 self._send_json(vdata)
                 return
             elif path == "/api/video-schedule/communications":
@@ -5163,9 +5178,13 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
             return
 
         # ─── 视频部排期保存/导入（独立登录，复用CRM端口）───
-        if path.startswith("/api/video-schedule/") and not self._check_video_auth():
-            self._require_video_auth(api=True)
-            return
+        if path.startswith("/api/video-schedule/"):
+            if not self._check_video_auth():
+                self._require_video_auth(api=True)
+                return
+            if not self._can_access_video():
+                self._send_json({"error": "仅已关联排期的内部员工及管理员可访问HRPM"}, 403)
+                return
 
         if path == "/api/video-schedule/task-feedback":
             info = self._session_info() or {}
