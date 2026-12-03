@@ -5269,7 +5269,13 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                         proj[k] = str(body.get(k) or "").strip()
                 proj.setdefault("stage", "未排期")
                 proj.setdefault("priority", "普通")
-                proj["timeline"] = clean_timeline(body.get("timeline", []))
+                if "timeline" in body or path.endswith("project-add"):
+                    proposed_timeline = clean_timeline(body.get("timeline", []))
+                    old_links = {t.get("link_id") for t in proj.get("timeline", []) if t.get("link_id")}
+                    new_links = {t.get("link_id") for t in proposed_timeline if t.get("link_id")}
+                    if old_links - new_links:
+                        self._send_json({"error": "存在关联人员排期，请在排期编辑中解除关联后再保存"}, 409); return
+                    proj["timeline"] = proposed_timeline
                 _sync_video_project_dates(proj)
                 proj["updated_at"] = now_ts
                 # 补齐本月日期，确保甘特图从1号到月末最后一天
@@ -5351,6 +5357,15 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 proj = next((p for p in projects if int(p.get("row", 0) or 0) == row), None)
                 if not proj:
                     self._send_json({"error": "项目不存在"}, 404); return
+                # Do not orphan schedules, costs or communications by deleting their project.
+                if (proj.get("costs") or any(
+                        str(a.get("project_row") or "") == str(row)
+                        for person in mdata.get("staff", [])
+                        for a in person.get("assignments", []))):
+                    self._send_json({"error": "项目仍有关联人员排期或成本，请先解除关联"}, 409); return
+                if any(str(c.get("month") or "") == month and str(c.get("row") or "") == str(row)
+                       for c in _load_communications().get("communications", [])):
+                    self._send_json({"error": "项目仍有关联通话纪要，请先处理纪要"}, 409); return
                 projects.remove(proj)
                 save_video_data_file(vdata)
                 self._send_json({"success": True})
@@ -5659,7 +5674,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                             pr = int(pr)
                         same_subtask = (a.get("date") == day and str(pr or "") == str(row) and a.get("subtask_id") == st_id)
                         lid = a.get("link_id")
-                        if same_subtask and s.get("name") not in new_names:
+                        if same_subtask and (not lid or lid not in new_link_ids):
                             continue
                         if lid and lid in lid_owner and lid_owner[lid] != s.get("name"):
                             continue
@@ -6082,7 +6097,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     shutil.copy2(VIDEO_DATA_FILE, bak)
                     old_data = load_video_data_file()
                 sys.path.insert(0, VIDEO_DIR)
-                from video_schedule_parser import parse_workbook
+                from video_schedule_parser import parse_workbook, build_summary
                 new_data = parse_workbook(upload_path)
                 if not any(m.get("dates") for m in new_data.get("months", {}).values()):
                     self._send_json({"error": "Excel 未识别到有效排期日期，原数据未修改"}, 400); return
@@ -6108,11 +6123,12 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     old_map = {}
                     for om, oval in old_data.get("months", {}).items():
                         for p in oval.get("projects", []):
-                            key = (p.get("project_no") or "", p.get("name") or "")
-                            old_map[key] = p
+                            key = (om, p.get("project_no") or "", p.get("name") or "")
+                            old_map.setdefault(key, []).append(p)
                     for nm, nval in new_data.get("months", {}).items():
                         for p in nval.get("projects", []):
-                            old = old_map.get((p.get("project_no") or "", p.get("name") or ""))
+                            candidates = old_map.get((nm, p.get("project_no") or "", p.get("name") or ""), [])
+                            old = candidates[0] if len(candidates) == 1 else None
                             if old:
                                 for k in ("manual_note", "priority", "amount"):
                                     if old.get(k): p[k] = old.get(k)
@@ -6121,7 +6137,11 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                                     p["owner"] = old.get("owner")
                                 if old.get("stage") and old.get("stage") != p.get("stage"):
                                     p["stage"] = old.get("stage")
+                    # Import replaces only months actually present in the workbook.
+                    for om, oval in old_data.get("months", {}).items():
+                        new_data["months"].setdefault(om, oval)
                 _ensure_video_defaults(new_data)
+                new_data["summary"] = build_summary(new_data["months"])
                 save_video_data_file(new_data, backup=False)
                 self._send_json({"success": True, "summary": new_data.get("summary", {})})
             except Exception as e:
