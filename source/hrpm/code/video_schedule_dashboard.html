@@ -441,18 +441,22 @@ function esc(s){return String(s??'').replace(/[\\&<>"]/g,m=>({'\\':'\\\\','&':'&
 let drop=document.getElementById('drop');['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',ev=>uploadFile(ev.dataTransfer.files[0]));
 loadData().catch(e=>{document.getElementById('subInfo').innerText='加载失败：'+e.message});
 
+// HRPM V7.1 identity helpers BEGIN
+function hrpmProjectGroups(data){
+  const entries=Object.keys(data.months||{}).sort().flatMap(month=>(data.months[month].projects||[]).map(project=>({month,project})));
+  const candidate=p=>{const uid=String(p.project_uid||p.demo_project_id||'').trim(),no=String(p.project_no||'').trim();return uid?JSON.stringify(['uid',uid]):no?JSON.stringify(['number',no]):null};
+  const counts=new Map(),ambiguous=new Set();
+  for(const {month,project} of entries){const c=candidate(project);if(!c)continue;const k=JSON.stringify([month,c]);const n=(counts.get(k)||0)+1;counts.set(k,n);if(n>1)ambiguous.add(c)}
+  const grouped=new Map();
+  for(const e of entries){const c=candidate(e.project);const key=c&&!ambiguous.has(c)?c:JSON.stringify(['month-row',e.month,String(e.project.row)]);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(e)}
+  return [...grouped.values()];
+}
+function hrpmProjectGroup(data,month,row){return hrpmProjectGroups(data).find(g=>g.some(e=>e.month===month&&String(e.project.row)===String(row)))||[]}
+function hrpmOverviewProjects(data){return hrpmProjectGroups(data).map(g=>{const e=g[g.length-1];return {...e.project,month:e.month}})}
+// HRPM V7.1 identity helpers END
+
 function renderOverview(){
-  let allMonths=Object.keys(DATA.months||{}).sort();
-  let allProjects=[];
-  let seenNames=new Set();
-  // Collect all projects, dedup by name (keep latest month)
-  // Go reverse so latest month wins
-  [...allMonths].reverse().forEach(m=>{
-    (DATA.months[m].projects||[]).forEach(p=>{
-      let key=p.name||'row_'+p.row;
-      if(!seenNames.has(key)){seenNames.add(key);allProjects.push({...p,month:m})}
-    })
-  });
+  let allProjects=hrpmOverviewProjects(DATA);
   // Sort by project sort key
   allProjects=sortedProjects(allProjects);let q=(document.getElementById('overviewSearch')?.value||'').toLowerCase();allProjects=allProjects.filter(p=>!q||JSON.stringify(p).toLowerCase().includes(q));
   let html='<div class="overview-stats" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">';
@@ -473,7 +477,7 @@ function renderOverview(){
   html+='<div style="overflow:auto;max-height:72vh"><table id="overviewTable" style="width:100%;border-collapse:collapse;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(80,42,34,.08)"><tr style="background:#faf7f5;position:sticky;top:0;z-index:2"><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">项目名</th><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">项目号</th><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">类型</th><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">负责人</th><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">项目金额</th><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">进度</th><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">当前/下一步</th><th style="padding:10px;text-align:left;border-bottom:2px solid #eadfdb">操作</th></tr>';
   allProjects.forEach(p=>{
     let cls=normalizeStage(p.stage)==='已回款'?'project-paid-row':(normalizeStage(p.stage)==='已交付'?'project-done-row':(p.stage==='暂停/取消'?'project-cancel-row':''));
-    html+='<tr class="'+cls+'" onclick=\'openProjectAllMonths('+JSON.stringify(p.name)+')\' style="cursor:pointer"><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3;font-weight:700">'+esc(p.name||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.project_no||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.type||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.owner||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.amount||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.stage||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3;white-space:pre-line">'+esc(projectCurrentNext(p))+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3"><button class="btn small" onclick="event.stopPropagation();openOverviewProjectForm('+JSON.stringify(p.row)+','+JSON.stringify(p.month)+')">编辑</button> <button class="btn small danger" onclick="event.stopPropagation();deleteOverviewProject('+JSON.stringify(p.row)+','+JSON.stringify(p.month)+')">删除</button></td></tr>';
+    html+='<tr class="'+cls+'" onclick="openProjectOverview('+esc(JSON.stringify(p.row))+','+esc(JSON.stringify(p.month))+')" style="cursor:pointer"><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3;font-weight:700">'+esc(p.name||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.project_no||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.type||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.owner||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.amount||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3">'+esc(p.stage||'')+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3;white-space:pre-line">'+esc(projectCurrentNext(p))+'</td><td style="padding:8px 10px;border-bottom:1px solid #f0e7e3"><button class="btn small" onclick="event.stopPropagation();openOverviewProjectForm('+JSON.stringify(p.row)+','+JSON.stringify(p.month)+')">编辑</button> <button class="btn small danger" onclick="event.stopPropagation();deleteOverviewProject('+JSON.stringify(p.row)+','+JSON.stringify(p.month)+')">删除</button></td></tr>';
   });
   html+='</table></div>';
   document.getElementById('overviewContent').innerHTML=html;
@@ -484,18 +488,13 @@ function openProjectOverview(row,month){
   if(!m)return;
   let p=(m.projects||[]).find(x=>x.row===row);
   if(!p)return;
-  openProjectAllMonths(p.name);
+  openProjectAllMonths(month,row);
 }
 
-function openProjectAllMonths(projectName){
-  let allMonths=Object.keys(DATA.months||{}).sort();
-  let monthProjects=[];
-  allMonths.forEach(m=>{
-    let p=(DATA.months[m].projects||[]).find(x=>x.name===projectName);
-    if(p)monthProjects.push({month:m,project:p});
-  });
+function openProjectAllMonths(month,row){
+  let monthProjects=hrpmProjectGroup(DATA,month,row);
   if(!monthProjects.length)return;
-  let latest=monthProjects[monthProjects.length-1],p=latest.project;
+  let latest=monthProjects[monthProjects.length-1],p=latest.project,projectName=p.name;
   let allCosts=[];
   monthProjects.forEach(mp=>{(mp.project.costs||[]).forEach(c=>allCosts.push({...c,month:(c.date||'').slice(0,7)||mp.month}))});
   let allStaffDays={};
@@ -541,6 +540,7 @@ function openProjectAllMonths(projectName){
   `;
   document.getElementById('modal').classList.add('show');
   _amName=p.name;
+  _amRefs=monthProjects.map(mp=>({month:mp.month,row:mp.project.row}));
 }
 
 function switchAllMonthTab(tab){
@@ -548,7 +548,7 @@ function switchAllMonthTab(tab){
   document.querySelectorAll('.cost-tab-content').forEach(t=>t.classList.remove('active'));
   document.querySelector('.cost-tab[data-tab="'+tab+'"]').classList.add('active');
   document.getElementById('amTab'+tab.charAt(0).toUpperCase()+tab.slice(1)).classList.add('active');
-  if(tab==='comm')renderCommunications(_amName,'amTabComm');
+  if(tab==='comm')renderCommunications(_amName,'amTabComm',_amRefs);
 }
 
 function openOverviewProjectForm(row,month){
@@ -569,9 +569,7 @@ async function deleteOverviewProject(row,month){
 }
 
 function exportOverviewCSV(){
-  let allMonths=Object.keys(DATA.months||{}).sort();
-  let allProjects=[],seenNames=new Set();
-  [...allMonths].reverse().forEach(m=>{(DATA.months[m].projects||[]).forEach(p=>{let key=p.name||'row_'+p.row;if(!seenNames.has(key)){seenNames.add(key);allProjects.push({...p,month:m})}})});
+  let allProjects=hrpmOverviewProjects(DATA);
   let rows=[['项目名','项目号','类型','负责人','项目金额','进度','当前/下一步']];
   sortedProjects(allProjects).forEach(p=>rows.push([p.name,p.project_no,p.type,p.owner,p.amount,normalizeStage(p.stage),projectCurrentNext(p)]));
   downloadCSV('HRPM_项目总览.csv',rows);
@@ -587,7 +585,7 @@ function switchCostTab(row,tab){
   document.querySelector(`.cost-tab[data-tab="${tab}"]`).classList.add('active');
   document.getElementById('costTab'+(tab==='info'?'Info':tab==='costs'?'Costs':'Comm')).classList.add('active');
   if(tab==='costs')renderProjectCosts(row);
-  if(tab==='comm'){let pp=(cur().projects||[]).find(x=>x.row===row);renderCommunications(pp?pp.name:'','costTabComm')}
+  if(tab==='comm'){let pp=(cur().projects||[]).find(x=>x.row===row);renderCommunications(pp?pp.name:'','costTabComm',[{month:MONTH,row}])}
 }
 
 function switchFormTab(row,tab){
@@ -756,7 +754,7 @@ function exportSettlementCSV(){
 }
 
 
-var _amName='',_amBox='costTabComm';
+var _amName='',_amBox='costTabComm',_amRefs=[];
 function commItem(c){
   var sum=c.summary||'';
   var firstLine=(sum.split('\n')[0]||'').trim()||'通话记录';
@@ -767,17 +765,18 @@ function commItem(c){
   h+=`<div><b>原文</b><pre style="white-space:pre-wrap;background:#fafafa;padding:10px;border-radius:8px;max-height:200px;overflow:auto">${esc(c.source_text||'')}</pre></div><button class="btn danger small" onclick="deleteCommunication('${c.id}')" style="margin-top:8px">删除</button></div></details>`;
   return h;
 }
-async function renderCommunications(name,boxId){
+async function renderCommunications(name,boxId,refs){
+  if(refs!==undefined)_amRefs=refs;
   if(name!==undefined)_amName=name;
   if(boxId!==undefined)_amBox=boxId;
   var box=document.getElementById(_amBox);
   if(!box)return;
   box.innerHTML='<p class="hint">加载中…</p>';
   var comms=[];
-  try{var r=await api('/api/video-schedule/communications?name='+encodeURIComponent(_amName));comms=r.communications||[];}
+  try{if(!_amRefs.length)throw Error('缺少明确项目关联');const batches=await Promise.all(_amRefs.map(ref=>api('/api/video-schedule/communications?month='+encodeURIComponent(ref.month)+'&row='+encodeURIComponent(ref.row))));comms=batches.flatMap(r=>r.communications||[]).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));}
   catch(e){box.innerHTML='<p class="hint">加载失败：'+esc(e.message)+'</p>';return;}
   var list=comms.map(commItem).join('')||'<p class="hint">还没有通话记录</p>';
-  box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">通话纪要 <span class="hint">${comms.length} 条</span></h3></div><div style="border:1px solid #e0e0e0;border-radius:10px;padding:12px;margin-bottom:14px"><textarea id="commSource" placeholder="粘贴通话记录/沟通文字（可多次上传，每次一条）" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;padding:8px"></textarea><input type="file" id="commFile" accept=".txt,.md,.json" style="display:none"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" onclick="document.getElementById('commFile').click()">📎 选文件</button><button class="btn primary" onclick="addCommunication()">上传并 AI 生成纪要</button></div><div id="commStatus" style="margin-top:8px"></div></div><div id="commList">${list}</div>`;
+  box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">通话纪要 <span class="hint">${comms.length} 条</span></h3></div><div style="border:1px solid #e0e0e0;border-radius:10px;padding:12px;margin-bottom:14px"><textarea id="commSource" placeholder="粘贴通话记录/沟通文字（可多次上传，每次一条）" rows="5" style="width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:8px;padding:8px"></textarea><input type="file" id="commFile" accept=".txt,.md,.json" style="display:none"><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" onclick="document.getElementById('commFile').click()">📎 选文件</button><button class="btn primary" onclick="addCommunication()">上传并 AI 生成纪要</button></div><div id="commStatus" style="margin-top:8px"></div></div><p class="hint">仅展示明确关联月份及项目行号的纪要；旧版未关联记录需人工核对，不按同名自动归并。跨月新增记录归入最新月份。</p><div id="commList">${list}</div>`;
   var f=document.getElementById('commFile');
   if(f)f.onchange=function(e){var file=e.target.files[0];if(file)file.text().then(function(t){document.getElementById('commSource').value=t;});};
 }
@@ -787,7 +786,7 @@ async function addCommunication(){
   var st=document.getElementById('commStatus');
   st.innerHTML='<span class="hint">AI 总结中，请稍候（约几秒）…</span>';
   try{
-    await api('/api/video-schedule/communication-add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:_amName,source_text:src,month:MONTH})});
+    await api('/api/video-schedule/communication-add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:_amName,source_text:src,month:_amRefs[_amRefs.length-1].month,row:_amRefs[_amRefs.length-1].row})});
     st.innerHTML='';
     renderCommunications();
   }catch(e){st.innerHTML='<span style="color:#b00020">'+esc(e.message)+'</span>';}
