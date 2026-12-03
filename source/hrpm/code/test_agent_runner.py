@@ -2,7 +2,10 @@ import copy
 import tempfile
 import unittest
 from pathlib import Path
-from hrpm_agent_runner import plan, dispatch, open_ledger, validate, valid_url
+from hrpm_agent_runner import plan, dispatch, open_ledger, validate, valid_url, query_tasks, message
+import json
+import subprocess
+import sys
 
 LINK = 'https://hrpm.example.test/video-schedule'
 
@@ -18,6 +21,38 @@ def fixture():
         task('e','C','2026-07-14','started',True), task('f','A','2026-07-20')])
 
 class Tests(unittest.TestCase):
+    def test_query_and_project_number(self):
+        d=fixture(); original=copy.deepcopy(d)
+        result=query_tasks(d)
+        self.assertEqual(result['count'],3)
+        self.assertEqual(result['pending'],1)
+        self.assertEqual(query_tasks(d,'2026-07-16','A','D-b')['count'],1)
+        self.assertEqual(query_tasks(d,'2026-07-16','B')['count'],0)
+        self.assertEqual(query_tasks(d,'2026-07-15','A','D')['count'],0)
+        self.assertNotIn('PRIVATE',str(result))
+        self.assertIn('不代表人员空闲',result['scope'])
+        self.assertEqual(d,original)
+        with self.assertRaises(ValueError): query_tasks(d,'2026-07-32')
+
+    def test_cli_read_only(self):
+        with tempfile.TemporaryDirectory() as p:
+            path=Path(p)/'snapshot.json'
+            path.write_text(json.dumps(fixture()),encoding='utf-8')
+            cmd=[sys.executable,str(Path(__file__).with_name('hrpm_agent_runner.py')),
+                 '--snapshot',str(path),'--mode','query','--employee','A']
+            result=subprocess.run(cmd,capture_output=True,text=True,check=True)
+            self.assertEqual(json.loads(result.stdout)['count'],1)
+            bad=subprocess.run(cmd+['--send'],capture_output=True,text=True)
+            self.assertNotEqual(bad.returncode,0)
+
+    def test_notification_examples(self):
+        d=fixture()
+        text=message(plan(d,'urgent',LINK))
+        self.assertIn('D-a',text)
+        self.assertIn('D-b',text)
+        self.assertNotIn('D-c',text)
+        self.assertNotIn('PRIVATE',text)
+
     def test_filters(self):
         d=fixture(); self.assertEqual(len(plan(d,'daily',LINK)),2)
         self.assertEqual(len(plan(d,'urgent',LINK)),2)

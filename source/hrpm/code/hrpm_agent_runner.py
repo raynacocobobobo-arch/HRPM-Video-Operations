@@ -71,6 +71,26 @@ def clean(value, limit=100):
     return ' '.join(str(value or '').split())[:limit]
 
 
+def query_tasks(snapshot, day=None, employee=None, project_no=None):
+    """Read-only exact filters over the existing workbench, not a full historical schedule."""
+    today = validate(snapshot)
+    if day is None:
+        day = today.isoformat()
+    if date.fromisoformat(day).isoformat() != day:
+        raise ValueError('Use YYYY-MM-DD for --date')
+    tasks = [t for t in snapshot['tasks'] if t['date'] == day
+             and (employee is None or t['employee'] == employee)
+             and (project_no is None or str(t.get('project_no') or '') == project_no)]
+    fields = ('task_id', 'revision', 'employee', 'date', 'time', 'kind', 'project_no',
+              'project_name', 'subtask', 'execution_status', 'issue_open')
+    return {'date': day, 'employee': employee, 'project_no': project_no,
+            'scope': '当前工作台可见任务；历史已完成或未确认任务可能不在此范围，未查到任务不代表人员空闲',
+            'tasks': [{k: t.get(k) for k in fields} for t in sorted(tasks,
+                      key=lambda t: (t['employee'], str(t.get('time') or ''), t['task_id']))],
+            'count': len(tasks), 'pending': sum(not t.get('confirmed_at') for t in tasks),
+            'issues': sum(t['issue_open'] for t in tasks)}
+
+
 def plan(snapshot, mode, link, manager=None):
     today = validate(snapshot)
     day = today.isoformat()
@@ -184,20 +204,32 @@ def main():
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--snapshot', type=Path, help='offline JSON; dry-run only')
     source.add_argument('--base-url')
-    parser.add_argument('--mode', required=True, choices=['daily', 'urgent', 'manager'])
-    parser.add_argument('--link', required=True, help='employee login/workbench URL')
+    parser.add_argument('--mode', required=True, choices=['query', 'daily', 'urgent', 'manager'])
+    parser.add_argument('--link', help='employee login/workbench URL (required for notifications)')
+    parser.add_argument('--date', help='query date, defaults to snapshot today')
+    parser.add_argument('--employee', help='exact employee name, query only')
+    parser.add_argument('--project-no', help='exact project number, query only')
     parser.add_argument('--manager')
     parser.add_argument('--send', action='store_true')
     parser.add_argument('--allow', action='append', default=[])
     parser.add_argument('--ledger')
     parser.add_argument('--adapter')
     args = parser.parse_args()
+    if args.mode == 'query' and args.send:
+        parser.error('Query mode is read-only and cannot send')
+    if args.mode != 'query' and (args.date or args.employee or args.project_no):
+        parser.error('Date, employee and project number filters are query only')
+    if args.mode != 'query' and not args.link:
+        parser.error('--link is required for notifications')
     # Link must not contain credentials or query tokens.
-    link = valid_url(args.link)
+    link = valid_url(args.link) if args.link else None
     if args.snapshot:
         fetch = lambda: json.loads(args.snapshot.read_text(encoding='utf-8'))
     else:
         fetch = lambda: fetch_snapshot(args.base_url, os.environ.get('HRPM_AGENT_READ_TOKEN', ''))
+    if args.mode == 'query':
+        print(json.dumps(query_tasks(fetch(), args.date, args.employee, args.project_no), ensure_ascii=False, indent=2))
+        return
     if not args.send:
         grouped = defaultdict(list)
         for e in plan(fetch(), args.mode, link, args.manager):
