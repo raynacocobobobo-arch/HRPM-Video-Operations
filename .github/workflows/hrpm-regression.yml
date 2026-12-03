@@ -1,0 +1,17 @@
+name: HRPM regression
+on:
+  push:
+    branches: [ui/hrpm-redesign]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run isolated regression
+        run: sh ops/hrpm-regression.sh
