@@ -85,6 +85,7 @@ def main():
             public = req("data", 200, "a")
             assert public["amount_hidden"] is True and "amount" not in public["months"][month]["projects"][0]
             assert "custom_amount" not in public["months"][month]["staff"][0]["assignments"][0]
+            assert public["months"][month]["staff"][0]["assignments"][0]["project_no"] == "DEMO-1"
             assert req("data", 200, "admin")["months"][month]["projects"][0]["amount"] == 5000
             for session, expected in (("a", b"STAFF TEST PAGE"), ("admin", b"ADMIN TEST PAGE")):
                 conn = http.client.HTTPConnection("127.0.0.1", httpd.server_address[1], timeout=10)
@@ -97,6 +98,7 @@ def main():
             own = req("task-workbench", 200, "a")["tasks"]
             assert len(own) == 1 and own[0]["employee"] == "测试甲"
             assert "amount" not in own[0] and "custom_amount" not in own[0]
+            assert own[0]["project_no"] == "DEMO-1"
             task = {"task_id": own[0]["task_id"], "revision": own[0]["revision"]}
             assert len(req("task-workbench", 200, "admin")["tasks"]) == 2
             req("task-confirm", 403, "b", task)

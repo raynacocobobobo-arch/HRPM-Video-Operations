@@ -20,6 +20,8 @@ async function main(){
  let d=await read('admin','data'),pj=d.months['2026-07'].projects.find(p=>p.project_no==='DEMO-V7-001');
  assert.equal(pj.costs.filter(c=>c.staff_name===staff&&c.date===today).reduce((sum,c)=>sum+c.amount,0),1450);
  let publicD=await read('staff','data');
+ const publicAssignments=publicD.months['2026-07'].staff.find(s=>s.name===staff).assignments;
+ assert.equal(publicAssignments.find(a=>a.project_row===pj.row).project_no,'DEMO-V7-001');
  assert.ok(!['amount','day_rate','task_feedback','custom_amount','costs'].some(k=>JSON.stringify(publicD).includes('"'+k+'":')));
  await post('admin','project-update',{month:'2026-07',row:pj.row,field:'amount',value:'60000'});
  assert.ok((await read('admin','task-workbench')).tasks.find(t=>t.task_id===task.task_id).confirmed_at);

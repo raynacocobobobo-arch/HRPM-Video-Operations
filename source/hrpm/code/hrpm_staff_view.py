@@ -1,5 +1,6 @@
 """Employee-facing HRPM projection. Unknown fields are private by default."""
 from datetime import date
+from collections import Counter
 
 
 def _objects(value):
@@ -55,8 +56,12 @@ def _project(p):
     return row
 
 
-def _assignment(a):
-    return _pick(a, 'date time start end time_slot kind project_row project_name subtask_id subtask_name content equipment break_type break_custom')
+def _assignment(a, project_codes):
+    row = _pick(a, 'date time start end time_slot kind project_row project_name subtask_id subtask_name content equipment break_type break_custom')
+    code = project_codes.get(str(row.get('project_row') or ''), '')
+    if code:
+        row['project_no'] = code
+    return row
 
 
 def project_staff_data(data):
@@ -75,10 +80,14 @@ def project_staff_data(data):
                     days.append(d)
             except ValueError:
                 pass
+        projects = _objects(m.get('projects'))
+        counts = Counter(str(p.get('row') or '') for p in projects)
+        project_codes = {str(p['row']): _scalar(p.get('project_no')) for p in projects
+                         if p.get('row') and counts[str(p['row'])] == 1}
         people = []
         for p in _objects(m.get('staff')):
             item = _pick(p, 'name status busy_days assignment_count rest_count suspended')
-            item['assignments'] = [_assignment(a) for a in _objects(p.get('assignments'))]
+            item['assignments'] = [_assignment(a, project_codes) for a in _objects(p.get('assignments'))]
             people.append(item)
         months[key] = {'dates': sorted(set(days)), 'projects': [_project(p) for p in _objects(m.get('projects'))], 'staff': people}
     profiles = {}

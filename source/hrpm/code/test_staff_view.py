@@ -35,6 +35,19 @@ class StaffViewTests(unittest.TestCase):
         d = fixture(); d['months']['2026-07']['projects'][0]['name'] = {'amount': 900}
         self.assertEqual(project_staff_data(d)['months']['2026-07']['projects'][0]['name'], '')
 
+    def test_assignment_project_number(self):
+        d = fixture()
+        m = d['months']['2026-07']
+        m['projects'][0]['project_no'] = 'DEMO-001'
+        a = m['staff'][0]['assignments'][0]
+        a['project_no'] = 'STALE'
+        m['staff'][0]['assignments'].append({'content': 'Demo', 'project_no': 'STALE'})
+        assignments = lambda: project_staff_data(d)['months']['2026-07']['staff'][0]['assignments']
+        self.assertEqual(assignments()[0]['project_no'], 'DEMO-001')
+        self.assertNotIn('project_no', assignments()[1])
+        m['projects'].append({'row': 8, 'project_no': 'OTHER'})
+        self.assertNotIn('project_no', assignments()[0])
+
     def test_empty(self):
         self.assertEqual(project_staff_data({}), {'months': {}, 'profiles': {}, 'amount_hidden': True})
 
