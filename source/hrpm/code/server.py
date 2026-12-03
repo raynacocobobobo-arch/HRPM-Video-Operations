@@ -9,6 +9,7 @@ import hashlib, secrets
 import threading, tempfile
 from functools import wraps
 import expense_flow as ef
+import hrpm_task_confirmation as hrpm_tasks
 
 CRM_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(CRM_DIR, "sales_funnel.json")
@@ -918,7 +919,20 @@ def load_video_data_file():
         raise
 
 @_video_locked
-def save_video_data_file(data, backup=True):
+def save_video_data_file(data, backup=True, task_ack=None):
+    # Reconcile against the persisted snapshot, not client-supplied acknowledgement fields.
+    previous = {}
+    if os.path.exists(VIDEO_DATA_FILE):
+        with open(VIDEO_DATA_FILE, "r", encoding="utf-8") as f:
+            try:
+                previous = json.load(f)
+            except json.JSONDecodeError:
+                if backup:
+                    raise
+                # The legacy trailing-fragment recovery path will recreate metadata.
+    hrpm_tasks.reconcile_tasks(data, previous)
+    if task_ack is not None:
+        hrpm_tasks.confirm_task(data, *task_ack)
     bak_dir = os.path.join(VIDEO_DIR, "backups")
     os.makedirs(bak_dir, exist_ok=True)
     if backup and os.path.exists(VIDEO_DATA_FILE):
@@ -3326,6 +3340,21 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     "expense_entries": expense_entries,
                 })
                 return
+            elif path == "/api/video-schedule/task-workbench":
+                info = self._session_info() or {}
+                role, employee = info.get("role"), info.get("name")
+                if role not in ("admin", "viewer") or not employee:
+                    self._send_json({"error": "仅内部员工可查看任务确认"}, 403); return
+                with _VIDEO_WRITE_LOCK:
+                    data = load_video_data_file()
+                    if role != "admin" and not any(s.get("name") == employee for m in data.get("months", {}).values() for s in m.get("staff", [])):
+                        self._send_json({"error": "登录账号尚未关联排期人员"}, 403); return
+                    if hrpm_tasks.needs_initialization(data):
+                        save_video_data_file(data)
+                    today = _video_today()
+                    tasks = hrpm_tasks.public_tasks(data, None if role == "admin" else employee, today)
+                    self._send_json({"employee": employee, "is_admin": role == "admin", "today": today, "tasks": tasks})
+                return
             elif path == "/api/video-schedule/data":
                 vdata = get_video_data_enriched()
                 info = self._session_info()
@@ -5110,6 +5139,40 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
         # ─── 视频部排期保存/导入（独立登录，复用CRM端口）───
         if path.startswith("/api/video-schedule/") and not self._check_video_auth():
             self._require_video_auth(api=True)
+            return
+
+        if path == "/api/video-schedule/task-confirm":
+            info = self._session_info() or {}
+            employee = info.get("name")
+            if info.get("role") not in ("admin", "viewer") or not employee:
+                self._send_json({"error": "仅内部员工可确认本人任务"}, 403); return
+            if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+                self._send_json({"error": "需要JSON请求"}, 415); return
+            # Reject cross-origin browser submissions; allow authenticated same-host clients.
+            origin = self.headers.get("Origin")
+            if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
+                self._send_json({"error": "禁止跨站确认"}, 403); return
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if not 0 < length <= 4096:
+                    self._send_json({"error": "请求长度无效"}, 400); return
+                body = self._read_body()
+                tid, revision = body.get("task_id"), body.get("revision")
+                if not isinstance(tid, str) or not tid.startswith("task_") or type(revision) is not int or revision < 1:
+                    self._send_json({"error": "任务标识或版本无效"}, 400); return
+                data = load_video_data_file()
+                prior = next((t for t in hrpm_tasks.public_tasks(data, employee) if t["task_id"] == tid), None)
+                stamp = hrpm_tasks.confirm_task(data, tid, revision, employee)
+                if not prior or not prior["confirmed_at"]:
+                    save_video_data_file(data, task_ack=(tid, revision, employee))
+                    stamp = next(t["confirmed_at"] for t in hrpm_tasks.public_tasks(data, employee) if t["task_id"] == tid)
+                self._send_json({"success": True, "task_id": tid, "revision": revision, "confirmed_at": stamp})
+            except PermissionError as e:
+                self._send_json({"error": str(e)}, 403)
+            except hrpm_tasks.TaskConflict as e:
+                self._send_json({"error": str(e)}, 409)
+            except (ValueError, TypeError, AttributeError):
+                self._send_json({"error": "请求格式无效"}, 400)
             return
 
         if path.startswith("/api/video-schedule/") and not self._is_admin():
