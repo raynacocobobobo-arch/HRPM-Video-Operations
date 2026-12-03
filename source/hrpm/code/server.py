@@ -1281,19 +1281,30 @@ def _sync_staff_to_projects(vdata, month, day, name, old_day, new_day):
             a["link_id"] = lid
         _upsert_project_timeline_node(proj, day, lid, name, a.get("start", ""), a.get("end", ""),
                                       a.get("kind", "拍摄"), a.get("content", ""))
+        _sync_video_project_dates(proj)
 
 def get_video_data_enriched():
     return _enrich_video_links(load_video_data_file())
 
 def _scrub_video_amounts(vdata):
     """viewer/client 只读账号：抹掉所有金额/费率/隐私字段（金额收紧到管理层）。就地修改。"""
-    for _mk, mdata in (vdata.get("months") or {}).items():
-        for p in (mdata.get("projects") or []):
-            p["amount"] = ""
-            p["costs"] = []
-    for _name, prof in (vdata.get("staff_profiles") or {}).items():
-        for _k in ("day_rate", "half_day_rate", "note", "basic", "phone", "address"):
-            prof[_k] = ""
+    # Public schedule fields are retained; strip known sensitive structured
+    # fields everywhere, including assignments, today, next_assignment and subtasks.
+    sensitive = {"amount", "custom_amount", "billing", "day_rate", "half_day_rate",
+                 "note", "manual_note", "basic", "phone", "address"}
+    def scrub(obj):
+        if isinstance(obj, dict):
+            for key in list(obj):
+                if key in sensitive:
+                    obj[key] = ""
+                elif key == "costs":
+                    obj[key] = []
+                else:
+                    scrub(obj[key])
+        elif isinstance(obj, list):
+            for item in obj:
+                scrub(item)
+    scrub(vdata)
     return vdata
 
 # Profile fields that live in client_profiles.json (not sales_funnel.json)
@@ -3324,6 +3335,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 self._send_json(vdata)
                 return
             elif path == "/api/video-schedule/communications":
+                if not self._is_admin():
+                    self._send_json({"error": "仅管理员可查看内部沟通纪要"}, 403); return
                 qs = parse_qs(parsed.query)
                 name = qs.get("name", [""])[0].strip()
                 month = qs.get("month", [""])[0].strip()
@@ -3338,6 +3351,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 self._send_json({"communications": items})
                 return
             elif path == "/api/video-schedule/settlement":
+                if not self._is_admin():
+                    self._send_json({"error": "仅管理员可查看费用结算"}, 403); return
                 month = parse_qs(parsed.query).get("month", [""])[0]
                 _info = self._session_info()
                 _is_viewer = bool(_info and _info.get("role") != "admin")
@@ -6072,8 +6087,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 name = str(body.get("name", "")).strip()
                 day = str(body.get("date", "")).strip()
                 blocks = body.get("blocks", [])
-                if not month or not name or not day:
-                    self._send_json({"error": "缺少月份、人员或日期"}, 400); return
+                if not month or not name or not _valid_video_month_day(month, day):
+                    self._send_json({"error": "缺少人员或日期不属于所选月份"}, 400); return
                 vdata = load_video_data_file()
                 _ensure_video_defaults(vdata)
                 mdata = vdata.setdefault("months", {}).setdefault(month, {"month": month, "dates": [], "projects": [], "staff": []})
@@ -6161,8 +6176,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 old_day = str(body.get("old_date", "")).strip()
                 new_day = str(body.get("new_date", "")).strip()
                 index = int(body.get("index", -1))
-                if not month or not name or not old_day or not new_day:
-                    self._send_json({"error": "缺少月份、人员或日期"}, 400); return
+                if not month or not name or not (_valid_video_month_day(month, old_day) and _valid_video_month_day(month, new_day)) or old_day == new_day:
+                    self._send_json({"error": "请选择同月内两个不同日期及人员"}, 400); return
                 vdata = load_video_data_file()
                 mdata = vdata.get("months", {}).get(month, {})
                 person = next((s for s in mdata.get("staff", []) if s.get("name") == name), None)
