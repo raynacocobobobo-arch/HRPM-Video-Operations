@@ -919,7 +919,7 @@ def load_video_data_file():
         raise
 
 @_video_locked
-def save_video_data_file(data, backup=True, task_ack=None):
+def save_video_data_file(data, backup=True, task_ack=None, task_feedback=None):
     # Reconcile against the persisted snapshot, not client-supplied acknowledgement fields.
     previous = {}
     if os.path.exists(VIDEO_DATA_FILE):
@@ -931,8 +931,11 @@ def save_video_data_file(data, backup=True, task_ack=None):
                     raise
                 # The legacy trailing-fragment recovery path will recreate metadata.
     hrpm_tasks.reconcile_tasks(data, previous)
+    data['task_feedback_events'] = previous.get('task_feedback_events', [])
     if task_ack is not None:
         hrpm_tasks.confirm_task(data, *task_ack)
+    if task_feedback is not None:
+        hrpm_tasks.apply_feedback(data, *task_feedback)
     bak_dir = os.path.join(VIDEO_DIR, "backups")
     os.makedirs(bak_dir, exist_ok=True)
     if backup and os.path.exists(VIDEO_DATA_FILE):
@@ -1309,7 +1312,9 @@ def _scrub_video_amounts(vdata):
     def scrub(obj):
         if isinstance(obj, dict):
             for key in list(obj):
-                if key in sensitive:
+                if key in ("task_feedback", "task_feedback_events"):
+                    obj.pop(key, None)
+                elif key in sensitive:
                     obj[key] = ""
                 elif key == "costs":
                     obj[key] = []
@@ -2938,6 +2943,27 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+        if path == "/api/video-schedule/agent-workbench":
+            # Separate, read-only service identity; never accept an employee or admin password.
+            token = os.environ.get("HRPM_AGENT_READ_TOKEN", "")
+            supplied = self.headers.get("Authorization", "")
+            if len(token) < 32:
+                self._send_json({"error": "Agent read interface disabled"}, 503); return
+            if not secrets.compare_digest(supplied.encode("utf-8"), ("Bearer " + token).encode("utf-8")):
+                self._send_json({"error": "Unauthorized"}, 401); return
+            with _VIDEO_WRITE_LOCK:
+                data = load_video_data_file()
+                if hrpm_tasks.needs_initialization(data):
+                    self._send_json({"error": "Task IDs not initialized; open the admin workbench first"}, 409); return
+                today = _video_today()
+                tasks = hrpm_tasks.workbench_tasks(data, None, today)
+                # Free-text exception notes remain in the authenticated human workbench.
+                for task in tasks:
+                    task.pop("issue_note", None)
+                self._send_json({"schema_version": 1, "today": today, "tasks": tasks,
+                    "summary": hrpm_tasks.summarize_tasks(tasks, today),
+                    "execution": hrpm_tasks.execution_summary(tasks)})
+            return
         if path.startswith("/qicai"):
             self._proxy_qicai(path)
             return
@@ -3352,8 +3378,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     if hrpm_tasks.needs_initialization(data):
                         save_video_data_file(data)
                     today = _video_today()
-                    tasks = hrpm_tasks.public_tasks(data, None if role == "admin" else employee, today)
-                    self._send_json({"employee": employee, "is_admin": role == "admin", "today": today, "tasks": tasks, "summary": hrpm_tasks.summarize_tasks(tasks, today)})
+                    tasks = hrpm_tasks.workbench_tasks(data, None if role == "admin" else employee, today)
+                    self._send_json({"employee": employee, "is_admin": role == "admin", "today": today, "tasks": tasks, "summary": hrpm_tasks.summarize_tasks(tasks, today), "execution": hrpm_tasks.execution_summary(tasks)})
                 return
             elif path == "/api/video-schedule/data":
                 vdata = get_video_data_enriched()
@@ -5139,6 +5165,37 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
         # ─── 视频部排期保存/导入（独立登录，复用CRM端口）───
         if path.startswith("/api/video-schedule/") and not self._check_video_auth():
             self._require_video_auth(api=True)
+            return
+
+        if path == "/api/video-schedule/task-feedback":
+            info = self._session_info() or {}
+            actor = info.get("name")
+            if info.get("role") not in ("admin", "viewer") or not actor:
+                self._send_json({"error": "仅内部员工可提交反馈"}, 403); return
+            if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
+                self._send_json({"error": "需要JSON请求"}, 415); return
+            origin = self.headers.get("Origin")
+            if origin and urlparse(origin).netloc != self.headers.get("Host", ""):
+                self._send_json({"error": "禁止跨站反馈"}, 403); return
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if not 0 < length <= 4096:
+                    self._send_json({"error": "请求长度无效"}, 400); return
+                body = self._read_body()
+                tid, rev = body.get("task_id"), body.get("revision")
+                if not isinstance(tid, str) or not tid.startswith("task_") or type(rev) is not int or rev < 1:
+                    self._send_json({"error": "任务标识或版本无效"}, 400); return
+                data = load_video_data_file()
+                args = (tid, rev, actor, info.get("role") == "admin", body.get("action"), body.get("note", ""))
+                save_video_data_file(data, task_feedback=args)
+                task = next(t for t in hrpm_tasks.public_tasks(data) if t["task_id"] == tid)
+                self._send_json({"success": True, "task": task})
+            except PermissionError as e:
+                self._send_json({"error": str(e)}, 403)
+            except hrpm_tasks.TaskConflict as e:
+                self._send_json({"error": str(e)}, 409)
+            except (ValueError, TypeError, AttributeError):
+                self._send_json({"error": "反馈格式无效或缺少异常说明"}, 400)
             return
 
         if path == "/api/video-schedule/task-confirm":

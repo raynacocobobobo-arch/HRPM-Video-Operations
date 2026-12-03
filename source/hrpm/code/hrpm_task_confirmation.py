@@ -1,6 +1,7 @@
 """HRPM assignment acknowledgement. No finance or notification side effects."""
 import json
 import secrets
+from copy import deepcopy
 from collections import Counter, defaultdict
 from datetime import date, timedelta, datetime, timezone
 
@@ -73,7 +74,7 @@ def reconcile_tasks(data, previous):
                 if len(old_ids[oid]) == 1 and oid not in used:
                     old = item
                     break
-        for k in ('task_id', 'task_revision', 'confirmed_at', 'confirmed_by'):
+        for k in ('task_id', 'task_revision', 'confirmed_at', 'confirmed_by', 'task_feedback'):
             a.pop(k, None)
         if old:
             prev, prev_sig = old[2], old[4]
@@ -84,6 +85,8 @@ def reconcile_tasks(data, previous):
             if sig == prev_sig and prev.get('confirmed_at') and prev.get('confirmed_by') == name:
                 a['confirmed_at'] = prev['confirmed_at']
                 a['confirmed_by'] = name
+            if sig == prev_sig and isinstance(prev.get('task_feedback'), dict):
+                a['task_feedback'] = deepcopy(prev['task_feedback'])
         else:
             a['task_id'] = 'task_' + secrets.token_hex(16)
             a['task_revision'] = 1
@@ -103,7 +106,8 @@ def public_tasks(data, name=None, since=None):
                        'project_no': p.get('project_no', ''),
                        'project_name': p.get('name', a.get('project_name', '')),
                        'subtask': a.get('subtask_name', ''), 'content': a.get('content', ''),
-                       'confirmed_at': a.get('confirmed_at', '')})
+                       'confirmed_at': a.get('confirmed_at', ''),
+                       **feedback_view(a)})
     return sorted(result, key=lambda t: (t['date'], t['time'], t['employee'], t['task_id']))
 
 
@@ -154,3 +158,70 @@ def summarize_tasks(tasks, today):
     order = lambda x: (-x["urgent"], -x["pending"])
     return {"counts": counts, "people": sorted(people.values(), key=order),
             "projects": sorted(projects.values(), key=order), "unlinked": unlinked}
+
+
+def feedback_view(a):
+    f = a.get('task_feedback') or {}
+    issue = f.get('issue') or {}
+    return {'execution_status': 'completed' if f.get('completed_at') else 'started' if f.get('started_at') else 'accepted' if a.get('confirmed_at') else 'pending',
+            'started_at': f.get('started_at', ''), 'completed_at': f.get('completed_at', ''),
+            'issue_open': bool(issue and not issue.get('resolved_at')),
+            'issue_note': issue.get('note', '') if not issue.get('resolved_at') else '',
+            'issue_at': issue.get('at', '') if not issue.get('resolved_at') else ''}
+
+
+def workbench_tasks(data, employee, today):
+    # Include ongoing recent work and all still-open issues; do not flood staff with imported history.
+    cutoff = (date.fromisoformat(today) - timedelta(days=7)).isoformat()
+    return [t for t in public_tasks(data, employee) if t['date'] >= today or t['issue_open']
+            or (t['date'] >= cutoff and t['confirmed_at'] and t['execution_status'] != 'completed')]
+
+
+def apply_feedback(data, tid, revision, actor, is_admin, action, note=''):
+    if action not in ('start', 'complete', 'issue', 'resolve') or not isinstance(note, str) or len(note.strip()) > 500:
+        raise ValueError('反馈操作或内容无效（最多500字）')
+    matches = [(who, a) for _, who, a, _, _ in _items(data) if a.get('task_id') == tid]
+    if len(matches) != 1:
+        raise PermissionError('任务不存在或无权限')
+    who, a = matches[0]
+    if actor != who and not (is_admin and action == 'resolve'):
+        raise PermissionError('只能反馈本人任务；管理员仅可处理异常')
+    if type(revision) is not int or a.get('task_revision') != revision:
+        raise TaskConflict('任务已变更，请刷新后重新提交')
+    f = a.setdefault('task_feedback', {})
+    now = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    note = note.strip()
+    issue = f.get('issue') or {}
+    if action in ('start', 'complete') and not a.get('confirmed_at'):
+        raise TaskConflict('请先确认接收任务')
+    if action == 'start':
+        if f.get('started_at') or f.get('completed_at'):
+            return feedback_view(a)
+        f['started_at'] = now
+    elif action == 'complete':
+        if f.get('completed_at'):
+            return feedback_view(a)
+        f['completed_at'] = now
+    elif action == 'issue':
+        if not note:
+            raise ValueError('请填写异常说明')
+        if issue and not issue.get('resolved_at'):
+            if issue.get('note') == note:
+                return feedback_view(a)
+            raise TaskConflict('已有未处理异常，请先处理原反馈')
+        f['issue'] = {'note': note, 'at': now, 'actor': actor}
+    else:
+        if not issue or issue.get('resolved_at'):
+            return feedback_view(a)
+        issue['resolved_at'], issue['resolved_by'] = now, actor
+    data.setdefault('task_feedback_events', []).append({'task_id': tid, 'revision': revision,
+        'employee': who, 'actor': actor, 'action': action, 'at': now, 'note': note if action == 'issue' else ''})
+    return feedback_view(a)
+
+
+def execution_summary(tasks):
+    counts = {'pending': 0, 'accepted': 0, 'started': 0, 'completed': 0, 'issues': 0}
+    for t in tasks:
+        counts[t['execution_status']] += 1
+        counts['issues'] += bool(t['issue_open'])
+    return counts
