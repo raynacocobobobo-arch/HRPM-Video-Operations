@@ -899,6 +899,55 @@ def _video_locked(fn):
     return run
 
 
+def _ensure_video_project_uids(data):
+    """Conservative legacy identity initialization. No project-name matching."""
+    import uuid
+    from collections import Counter, defaultdict
+    entries = [(month, p) for month, m in sorted(data.get("months", {}).items())
+               for p in m.get("projects", [])]
+    number = lambda p: str(p.get("project_no") or "").strip()
+    counts = Counter((m, number(p)) for m, p in entries if number(p))
+    blocked = {n for (m, n), count in counts.items() if count > 1}
+    existing = defaultdict(set)
+    for m, p in entries:
+        if p.get("project_uid") and number(p):
+            existing[number(p)].add(p["project_uid"])
+    for index, (m, p) in enumerate(entries):
+        if p.get("project_uid"):
+            continue
+        n = number(p)
+        if n and n not in blocked and not existing[n]:
+            key = ["legacy-number", n]
+        else:
+            # Do not guess that an unlinked record belongs to an existing UID.
+            key = ["legacy-record", m, str(p.get("row")), n]
+            if sum(1 for mm, pp in entries if mm == m and str(pp.get("row")) == str(p.get("row"))) > 1:
+                key.append(index)
+        p["project_uid"] = "project_" + uuid.uuid5(uuid.NAMESPACE_URL, "hrpm:" + json.dumps(key, ensure_ascii=False)).hex
+    return data
+
+
+def _video_copy_target(project, projects):
+    """Return existing continuation or reject conflicting identities/numbers."""
+    uid = project["project_uid"]
+    hits = [p for p in projects if p.get("project_uid") == uid]
+    if len(hits) > 1:
+        raise _VideoSyncConflict("目标月份存在重复项目身份，请先核对")
+    number = str(project.get("project_no") or "").strip()
+    if number and any(str(p.get("project_no") or "").strip() == number
+                      and p.get("project_uid") != uid for p in projects):
+        raise _VideoSyncConflict("目标月份已有相同编号但身份不同的项目，请先核对")
+    return hits[0] if hits else None
+
+
+def _preserve_video_billing(rec, previous):
+    """Keep billing inputs only on the exact existing employee/link/scope."""
+    if previous is not None:
+        for k in ("time_slot", "break_type", "break_custom", "billing", "custom_amount", "equipment"):
+            if k in previous:
+                rec[k] = previous[k]
+
+
 @_video_locked
 def load_video_data_file():
     if not os.path.exists(VIDEO_DATA_FILE):
@@ -906,7 +955,7 @@ def load_video_data_file():
     with open(VIDEO_DATA_FILE, "r", encoding="utf-8") as f:
         text = f.read()
     try:
-        return json.loads(text)
+        return _ensure_video_project_uids(json.loads(text))
     except json.JSONDecodeError:
         # Recover from old non-atomic writes that left duplicated trailing JSON fragments.
         data, idx = json.JSONDecoder().raw_decode(text)
@@ -932,6 +981,7 @@ def save_video_data_file(data, backup=True, task_ack=None, task_feedback=None):
                 if backup:
                     raise
                 # The legacy trailing-fragment recovery path will recreate metadata.
+    _ensure_video_project_uids(data)
     hrpm_tasks.reconcile_tasks(data, previous)
     data['task_feedback_events'] = previous.get('task_feedback_events', [])
     if task_ack is not None:
@@ -1252,6 +1302,10 @@ def _upsert_staff_assignment(person, day, link_id, start, end, kind, content, pr
     """按 link_id 幂等 upsert 人员排期里的一条『关联项目』任务；同时吸收同日同项目无 link_id 的旧记录。
     subtask_id 非空时标记为子任务排期(source=子任务排期)，且不吸收父层无 link_id 旧记录。"""
     person.setdefault("assignments", [])
+    matches = [a for a in person["assignments"] if a.get("link_id") == link_id
+               and a.get("date") == day and str(a.get("project_row")) == str(prow)
+               and a.get("subtask_id") == subtask_id]
+    previous = matches[0] if len(matches) == 1 else None
     kept = []
     for a in person["assignments"]:
         if a.get("link_id") == link_id:
@@ -1267,6 +1321,7 @@ def _upsert_staff_assignment(person, day, link_id, start, end, kind, content, pr
         rec["source"] = "子任务排期"
         rec["subtask_id"] = subtask_id
         rec["subtask_name"] = subtask_name
+    _preserve_video_billing(rec, previous)
     kept.append(rec)
     person["assignments"] = kept
 
@@ -5510,7 +5565,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     return out
                 if path.endswith("project-add"):
                     next_row = max([int(p.get("row", 0) or 0) for p in projects] + [7]) + 1
-                    proj = {"row": next_row, "created_at": now_ts}
+                    proj = {"row": next_row, "created_at": now_ts, "project_uid": "project_" + secrets.token_hex(16)}
                     projects.append(proj)
                 else:
                     row = int(body.get("row", 0) or 0)
@@ -5552,8 +5607,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 from_month = str(body.get("fromMonth", "")).strip()
                 to_month = str(body.get("toMonth", "")).strip()
                 row = int(body.get("row", 0) or 0)
-                if not from_month or not to_month or not row:
-                    self._send_json({"error": "缺少源月份、目标月份或项目行号"}, 400); return
+                if not row or from_month == to_month or not all(_valid_video_month_day(m, m + "-01") for m in (from_month, to_month)):
+                    self._send_json({"error": "请选择两个不同的有效月份及项目行号"}, 400); return
                 vdata = load_video_data_file()
                 months = vdata.setdefault("months", {})
                 from_data = months.get(from_month, {})
@@ -5564,12 +5619,19 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 # 创建目标月份数据
                 to_data = months.setdefault(to_month, {"month": to_month, "dates": [], "projects": [], "staff": []})
                 to_projects = to_data.setdefault("projects", [])
+                try:
+                    existing = _video_copy_target(proj, to_projects)
+                except _VideoSyncConflict as e:
+                    self._send_json({"error": str(e)}, 409); return
+                if existing is not None:
+                    self._send_json({"success": True, "project": existing, "toMonth": to_month, "already_exists": True}); return
                 # 计算新项目行号，避免冲突
                 existing_rows = {int(p.get("row", 0) or 0) for p in to_projects}
                 next_row = max(existing_rows or [7]) + 1
                 # 只复制基本信息，清空 timeline（排期内容不复制）
                 new_proj = {
                     "row": next_row,
+                    "project_uid": proj["project_uid"],
                     "name": proj.get("name", ""),
                     "project_no": proj.get("project_no", ""),
                     "type": proj.get("type", ""),
@@ -5634,8 +5696,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 day = str(body.get("date", "")).strip()
                 content = str(body.get("content", "")).strip()
                 staff_blocks = body.get("staff_blocks", []) or []
-                if not month or not row or not day:
-                    self._send_json({"error": "缺少月份、项目行号或日期"}, 400); return
+                if not row or not _valid_video_month_day(month, day):
+                    self._send_json({"error": "缺少项目行号或日期不属于所选月份"}, 400); return
                 vdata = load_video_data_file()
                 _ensure_video_defaults(vdata)
                 mdata = vdata.setdefault("months", {}).setdefault(month, {"month": month, "dates": [], "projects": [], "staff": []})
@@ -5878,8 +5940,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 day = str(body.get("date", "")).strip()
                 content = str(body.get("content", "")).strip()
                 staff_blocks = body.get("staff_blocks", []) or []
-                if not month or not row or idx < 0 or not day:
-                    self._send_json({"error": "缺少参数"}, 400); return
+                if not row or idx < 0 or not _valid_video_month_day(month, day):
+                    self._send_json({"error": "缺少参数或日期不属于所选月份"}, 400); return
                 vdata = load_video_data_file()
                 _ensure_video_defaults(vdata)
                 mdata = vdata.setdefault("months", {}).setdefault(month, {"month": month, "dates": [], "projects": [], "staff": []})
@@ -6422,11 +6484,24 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                         for p in oval.get("projects", []):
                             key = (om, p.get("project_no") or "", p.get("name") or "")
                             old_map.setdefault(key, []).append(p)
+                    from collections import Counter
+                    incoming = Counter((nm, p.get("project_no") or "", p.get("name") or "")
+                                       for nm, nval in new_data.get("months", {}).items() for p in nval.get("projects", []))
+                    # Re-import must not silently discard a previously issued identity.
+                    for key, candidates in old_map.items():
+                        if key[0] not in new_data.get("months", {}):
+                            continue
+                        if any(p.get("project_uid") for p in candidates) and (
+                            not str(key[1]).strip() or len(candidates) != 1 or incoming[key] != 1
+                        ):
+                            self._send_json({"error": "导入无法唯一保留历史项目身份，请先核对月份 " + key[0]}, 409); return
                     for nm, nval in new_data.get("months", {}).items():
                         for p in nval.get("projects", []):
                             candidates = old_map.get((nm, p.get("project_no") or "", p.get("name") or ""), [])
                             old = candidates[0] if len(candidates) == 1 else None
                             if old:
+                                if old.get("project_uid"):
+                                    p["project_uid"] = old["project_uid"]
                                 for k in ("manual_note", "priority", "amount"):
                                     if old.get(k): p[k] = old.get(k)
                                 # 若旧数据是人工改过的负责人/进度，继续保留
