@@ -1,0 +1,4741 @@
+{
+  "version": "1.0",
+  "source_file": "模拟演示数据",
+  "imported_at": "2026-07-01 09:00:00",
+  "months": {
+    "2026-07": {
+      "month": "2026-07",
+      "project_sheet": "项目排期",
+      "staff_sheet": "人员排期",
+      "dates": [
+        "2026-07-01",
+        "2026-07-02",
+        "2026-07-03",
+        "2026-07-04",
+        "2026-07-05",
+        "2026-07-06",
+        "2026-07-07",
+        "2026-07-08",
+        "2026-07-09",
+        "2026-07-10",
+        "2026-07-11",
+        "2026-07-12",
+        "2026-07-13",
+        "2026-07-14",
+        "2026-07-15",
+        "2026-07-16",
+        "2026-07-17",
+        "2026-07-18",
+        "2026-07-19",
+        "2026-07-20",
+        "2026-07-21",
+        "2026-07-22",
+        "2026-07-23",
+        "2026-07-24",
+        "2026-07-25",
+        "2026-07-26",
+        "2026-07-27",
+        "2026-07-28",
+        "2026-07-29",
+        "2026-07-30",
+        "2026-07-31"
+      ],
+      "projects": [
+        {
+          "row": 1,
+          "name": "2.20阳光文体中心系列报道：“提质增效”示范工程+现场推进会+“六个必须”管理体系唤醒2个停产井+媒体见面会",
+          "type": "新闻短片",
+          "stage": "剪辑中",
+          "owner": "卫欣怡",
+          "project_no": "B2026-03-299-24",
+          "timeline": [
+            {
+              "date": "2026-07-12",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-26",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-27",
+              "content": "精剪"
+            }
+          ],
+          "task_count": 28,
+          "first_date": "2026-07-12",
+          "last_date": "2026-07-27",
+          "current_task": "2026-07-27 精剪",
+          "progress": 5,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 350000,
+          "next_task": "",
+          "current_next": "当前：2026-07-27 精剪",
+          "updated_at": "2026-07-15 20:11:00",
+          "created_at": "2026-04-22 10:00:00",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 2,
+          "name": "4.19华兴能源集团活动纪实：“安全生产月”三年行动+专项督查组+“五个一”管理体系激活5个闲置点+竣工仪式+专家论证会",
+          "type": "新闻短片",
+          "stage": "拍摄中",
+          "owner": "钱若曦",
+          "project_no": "B2026-02-069-54",
+          "timeline": [
+            {
+              "date": "2026-07-12",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "发布会播放"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "发布会播放"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "字幕"
+            }
+          ],
+          "task_count": 30,
+          "first_date": "2026-07-12",
+          "last_date": "2026-07-21",
+          "current_task": "2026-07-21 字幕",
+          "progress": 40,
+          "manual_note": "等素材",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "当前：2026-07-21 字幕",
+          "updated_at": "2026-07-22 21:47:00",
+          "created_at": "2026-06-13 10:00:00",
+          "arranged": true,
+          "arranged_shoot": true,
+          "arranged_post": true,
+          "scope": "仅后期",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 3,
+          "name": "3.6中远航运验收纪实：“绿色转型”三年行动+现场推进会+“双提升”建设唤醒3个停产井+竣工仪式+专家论证会+阶段成果汇报",
+          "type": "新闻短片",
+          "stage": "拍摄中",
+          "owner": "曹天磊",
+          "project_no": "B2026-11-139-52",
+          "timeline": [
+            {
+              "date": "2026-07-23",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-26",
+              "content": "发布会播放"
+            }
+          ],
+          "task_count": 35,
+          "first_date": "2026-07-23",
+          "last_date": "2026-07-26",
+          "current_task": "2026-07-26 发布会播放",
+          "progress": 50,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 350000,
+          "next_task": "",
+          "current_next": "当前：2026-07-26 发布会播放",
+          "updated_at": "2026-07-27 12:09:00",
+          "created_at": "2026-04-27 10:00:00",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 4,
+          "name": "9.28康宁药业年会视频",
+          "type": "动画",
+          "stage": "已交付",
+          "owner": "吴文博",
+          "project_no": "2025-04-0158",
+          "timeline": [
+            {
+              "date": "2026-07-17",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "成片交付"
+            }
+          ],
+          "task_count": 7,
+          "first_date": "2026-07-17",
+          "last_date": "2026-07-23",
+          "current_task": "2026-07-23 成片交付",
+          "progress": 100,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 200000,
+          "next_task": "",
+          "current_next": "当前：2026-07-23 成片交付",
+          "updated_at": "2026-07-09 14:07:00",
+          "created_at": "2026-04-02 10:00:00",
+          "received": true,
+          "received_shoot": false,
+          "received_post": true,
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260718541366",
+              "date": "2026-07-05",
+              "category": "人力成本",
+              "subcategory": "外包",
+              "amount": 6000,
+              "note": "剪辑3天",
+              "source": "排期自动",
+              "staff_name": "严泽楷",
+              "locked": false
+            }
+          ]
+        },
+        {
+          "row": 5,
+          "name": "盛远重工婚礼",
+          "type": "新闻短片",
+          "stage": "已交付",
+          "owner": "钱家豪",
+          "project_no": "2025-01-0122",
+          "timeline": [
+            {
+              "date": "2026-07-06",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-11",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "海报设计"
+            }
+          ],
+          "task_count": 10,
+          "first_date": "2026-07-06",
+          "last_date": "2026-07-16",
+          "current_task": "2026-07-16 海报设计",
+          "progress": 100,
+          "manual_note": "甲方要求提前",
+          "priority": "普通",
+          "amount": 350000,
+          "next_task": "",
+          "current_next": "当前：2026-07-16 海报设计",
+          "updated_at": "2026-07-05 10:51:00",
+          "created_at": "2026-06-23 10:00:00",
+          "received": true,
+          "received_shoot": true,
+          "received_post": true,
+          "scope": "拍摄+后期",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 6,
+          "name": "周年包装",
+          "type": "纪录片",
+          "stage": "已交付",
+          "owner": "许书瑶",
+          "project_no": "2026-01-0921",
+          "timeline": [
+            {
+              "date": "2026-07-08",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "外景"
+            }
+          ],
+          "task_count": 2,
+          "first_date": "2026-07-08",
+          "last_date": "2026-07-16",
+          "current_task": "2026-07-16 外景",
+          "progress": 100,
+          "manual_note": "",
+          "priority": "高",
+          "amount": 85000,
+          "next_task": "",
+          "current_next": "当前：2026-07-16 外景",
+          "updated_at": "2026-07-30 16:39:00",
+          "created_at": "2026-04-06 10:00:00",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 7,
+          "name": "1.17阳光文体中心成果汇报片",
+          "type": "新闻",
+          "stage": "已交付",
+          "owner": "曹天磊",
+          "project_no": "2026-08-0367",
+          "timeline": [
+            {
+              "date": "2026-07-02",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "分镜确认"
+            }
+          ],
+          "task_count": 7,
+          "first_date": "2026-07-02",
+          "last_date": "2026-07-05",
+          "current_task": "2026-07-05 分镜确认",
+          "progress": 100,
+          "manual_note": "客户改需求",
+          "priority": "普通",
+          "amount": 28000,
+          "next_task": "",
+          "current_next": "当前：2026-07-05 分镜确认",
+          "updated_at": "2026-07-12 12:37:00",
+          "created_at": "2026-06-03 10:00:00",
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260712724025",
+              "date": "2026-07-17",
+              "category": "人力成本",
+              "subcategory": "兼职",
+              "amount": 2000,
+              "note": "外拍车费",
+              "source": "手工录入",
+              "staff_name": "卫欣怡",
+              "locked": false
+            }
+          ]
+        },
+        {
+          "row": 8,
+          "name": "1.6宏图矿业宣传片",
+          "type": "包装",
+          "stage": "已交付",
+          "owner": "吴文博",
+          "project_no": "2026-06-0580",
+          "timeline": [
+            {
+              "date": "2026-07-07",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "选址踩点"
+            }
+          ],
+          "task_count": 4,
+          "first_date": "2026-07-07",
+          "last_date": "2026-07-12",
+          "current_task": "2026-07-12 选址踩点",
+          "progress": 100,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 85000,
+          "next_task": "",
+          "current_next": "当前：2026-07-12 选址踩点",
+          "updated_at": "2026-07-09 14:40:00",
+          "created_at": "2026-04-01 10:00:00",
+          "received": true,
+          "received_shoot": true,
+          "received_post": true,
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 9,
+          "name": "锦程教育包装",
+          "type": "包装",
+          "stage": "已交付",
+          "owner": "郑沐辰",
+          "project_no": "2025-02-0179",
+          "timeline": [
+            {
+              "date": "2026-07-04",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-06",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "精剪"
+            }
+          ],
+          "task_count": 6,
+          "first_date": "2026-07-04",
+          "last_date": "2026-07-09",
+          "current_task": "2026-07-09 精剪",
+          "progress": 100,
+          "manual_note": "客户改需求",
+          "priority": "普通",
+          "amount": 120000,
+          "next_task": "",
+          "current_next": "当前：2026-07-09 精剪",
+          "updated_at": "2026-07-28 15:05:00",
+          "created_at": "2026-04-19 10:00:00",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 10,
+          "name": "11.1远航物流宣传片",
+          "type": "婚礼",
+          "stage": "已交付",
+          "owner": "许梓涵",
+          "project_no": "2025-05-0917",
+          "timeline": [
+            {
+              "date": "2026-07-17",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "粗剪"
+            }
+          ],
+          "task_count": 9,
+          "first_date": "2026-07-17",
+          "last_date": "2026-07-20",
+          "current_task": "2026-07-20 粗剪",
+          "progress": 100,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 8000,
+          "next_task": "",
+          "current_next": "当前：2026-07-20 粗剪",
+          "updated_at": "2026-07-24 11:43:00",
+          "created_at": "2026-05-22 10:00:00",
+          "arranged": true,
+          "arranged_shoot": false,
+          "arranged_post": false,
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 11,
+          "name": "5.3阳光文体中心形象片",
+          "type": "大屏",
+          "stage": "已交付",
+          "owner": "尤俊杰",
+          "project_no": "",
+          "timeline": [
+            {
+              "date": "2026-07-03",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-06",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "补拍"
+            }
+          ],
+          "task_count": 7,
+          "first_date": "2026-07-03",
+          "last_date": "2026-07-12",
+          "current_task": "2026-07-12 补拍",
+          "progress": 100,
+          "manual_note": "甲方要求提前",
+          "priority": "普通",
+          "amount": 350000,
+          "next_task": "",
+          "current_next": "当前：2026-07-12 补拍",
+          "updated_at": "2026-07-16 18:31:00",
+          "created_at": "2026-06-04 10:00:00",
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260701875221",
+              "date": "2026-07-10",
+              "category": "人力成本",
+              "subcategory": "外包",
+              "amount": 1200,
+              "note": "配音费",
+              "source": "排期自动",
+              "staff_name": "赵梓涵",
+              "locked": true
+            }
+          ]
+        },
+        {
+          "row": 12,
+          "name": "年会动画",
+          "type": "新闻短片",
+          "stage": "已交付",
+          "owner": "钱家豪",
+          "project_no": "2025-09-0894",
+          "timeline": [
+            {
+              "date": "2026-07-04",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "灯光布置"
+            }
+          ],
+          "task_count": 3,
+          "first_date": "2026-07-04",
+          "last_date": "2026-07-12",
+          "current_task": "2026-07-12 灯光布置",
+          "progress": 100,
+          "manual_note": "客户改需求",
+          "priority": "普通",
+          "amount": 8000,
+          "next_task": "",
+          "current_next": "当前：2026-07-12 灯光布置",
+          "updated_at": "2026-07-13 19:00:00",
+          "created_at": "2026-05-22 10:00:00",
+          "received": true,
+          "received_shoot": true,
+          "received_post": false,
+          "scope": "拍摄+后期",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 13,
+          "name": "2.9天成建筑纪录片",
+          "type": "宣传片",
+          "stage": "拍摄中",
+          "owner": "华亦凡",
+          "project_no": "2025-11-0287",
+          "timeline": [
+            {
+              "date": "2026-06-26",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-06-27",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-06-29",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-06-30",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "发布会播放"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "采访"
+            }
+          ],
+          "task_count": 12,
+          "first_date": "2026-06-26",
+          "last_date": "2026-07-14",
+          "current_task": "2026-07-14 采访",
+          "progress": 75,
+          "manual_note": "等素材",
+          "priority": "普通",
+          "amount": 120000,
+          "next_task": "",
+          "current_next": "当前：2026-07-14 采访",
+          "updated_at": "2026-07-14 19:36:00",
+          "created_at": "2026-06-03 10:00:00",
+          "scope": "仅拍摄",
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260716135254",
+              "date": "2026-07-07",
+              "category": "人力成本",
+              "subcategory": "全职",
+              "amount": 3000,
+              "note": "配音费",
+              "source": "手工录入",
+              "staff_name": "卫若曦",
+              "locked": false
+            },
+            {
+              "id": "cost_20260723612308",
+              "date": "2026-07-06",
+              "category": "人力成本",
+              "subcategory": "全职",
+              "amount": 1200,
+              "note": "配音费",
+              "source": "手工录入",
+              "staff_name": "卫若曦",
+              "locked": true
+            }
+          ]
+        },
+        {
+          "row": 14,
+          "name": "4.23瑞达机械成果汇报片",
+          "type": "宣传片",
+          "stage": "拍摄中",
+          "owner": "卫欣怡",
+          "project_no": "2025-09-0482",
+          "timeline": [
+            {
+              "date": "2026-06-26",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-06-27",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-06-29",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-06-30",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-06",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "发布会播放"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-11",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "素材整理"
+            }
+          ],
+          "task_count": 14,
+          "first_date": "2026-06-26",
+          "last_date": "2026-07-16",
+          "current_task": "2026-07-16 素材整理",
+          "progress": 85,
+          "manual_note": "等素材",
+          "priority": "普通",
+          "amount": 200000,
+          "next_task": "",
+          "current_next": "当前：2026-07-16 素材整理",
+          "updated_at": "2026-07-21 16:34:00",
+          "created_at": "2026-04-01 10:00:00",
+          "received": true,
+          "received_shoot": true,
+          "received_post": true,
+          "scope": "仅拍摄",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 15,
+          "name": "1.3锦程教育短视频系列",
+          "type": "宣传片",
+          "stage": "筹备中",
+          "owner": "",
+          "project_no": "2025-07-0439",
+          "timeline": [
+            {
+              "date": "2026-06-29",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-06-30",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "内景"
+            }
+          ],
+          "task_count": 13,
+          "first_date": "2026-06-29",
+          "last_date": "2026-07-19",
+          "current_task": "2026-07-19 内景",
+          "progress": 5,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 8000,
+          "next_task": "",
+          "current_next": "当前：2026-07-19 内景",
+          "updated_at": "2026-07-14 19:01:00",
+          "created_at": "2026-04-21 10:00:00",
+          "scope": "拍摄+后期",
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260702700966",
+              "date": "2026-07-02",
+              "category": "人力成本",
+              "subcategory": "全职",
+              "amount": 1000,
+              "note": "拍摄2天",
+              "source": "手工录入",
+              "staff_name": "曹天磊",
+              "locked": false
+            }
+          ]
+        },
+        {
+          "row": 16,
+          "name": "6.28启明电力宣传片",
+          "type": "宣传片",
+          "stage": "筹备中",
+          "owner": "钱家豪",
+          "project_no": "2026-02-0044",
+          "timeline": [
+            {
+              "date": "2026-06-18",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-06-20",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-06-22",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-06-25",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-06-27",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-06-30",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "配音"
+            }
+          ],
+          "task_count": 16,
+          "first_date": "2026-06-18",
+          "last_date": "2026-07-25",
+          "current_task": "2026-07-25 配音",
+          "progress": 25,
+          "manual_note": "甲方要求提前",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "当前：2026-07-25 配音",
+          "updated_at": "2026-07-15 19:16:00",
+          "created_at": "2026-06-10 10:00:00",
+          "arranged": true,
+          "arranged_shoot": true,
+          "arranged_post": false,
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260710712288",
+              "date": "2026-07-01",
+              "category": "设备成本",
+              "subcategory": "外聘",
+              "amount": 6000,
+              "note": "外拍车费",
+              "source": "手工录入",
+              "staff_name": "姜俊杰",
+              "locked": false
+            },
+            {
+              "id": "cost_20260709506576",
+              "date": "2026-07-14",
+              "category": "人力成本",
+              "subcategory": "兼职",
+              "amount": 1000,
+              "note": "外拍车费",
+              "source": "排期自动",
+              "staff_name": "吴文博",
+              "locked": true
+            }
+          ]
+        },
+        {
+          "row": 17,
+          "name": "9.17青禾农业专题片",
+          "type": "微电影",
+          "stage": "修改中",
+          "owner": "尤俊杰",
+          "project_no": "2026-05-0548",
+          "timeline": [
+            {
+              "date": "2026-07-13",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-25",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-26",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-26",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-27",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-27",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-27",
+              "content": "发布会播放"
+            },
+            {
+              "date": "2026-07-28",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-28",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-29",
+              "content": "海报设计"
+            }
+          ],
+          "task_count": 41,
+          "first_date": "2026-07-13",
+          "last_date": "2026-07-29",
+          "current_task": "2026-07-29 海报设计",
+          "progress": 10,
+          "manual_note": "甲方要求提前",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "当前：2026-07-29 海报设计",
+          "updated_at": "2026-07-03 10:11:00",
+          "created_at": "2026-04-09 10:00:00",
+          "received": true,
+          "received_shoot": false,
+          "received_post": false,
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 18,
+          "name": "6.22启明电力宣传片",
+          "type": "纪录片",
+          "stage": "拍摄中",
+          "owner": "赵梓涵",
+          "project_no": "2026-08-0121",
+          "timeline": [
+            {
+              "date": "2026-07-09",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-11",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-11",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "海报设计"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-21",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-23",
+              "content": "甲方改稿"
+            }
+          ],
+          "task_count": 32,
+          "first_date": "2026-07-09",
+          "last_date": "2026-07-23",
+          "current_task": "2026-07-23 甲方改稿",
+          "progress": 60,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 28000,
+          "next_task": "",
+          "current_next": "当前：2026-07-23 甲方改稿",
+          "updated_at": "2026-07-28 13:28:00",
+          "created_at": "2026-05-18 10:00:00",
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260715588061",
+              "date": "2026-07-21",
+              "category": "人力成本",
+              "subcategory": "全职",
+              "amount": 6000,
+              "note": "外拍车费",
+              "source": "排期自动",
+              "staff_name": "戚梓涵",
+              "locked": true
+            }
+          ]
+        },
+        {
+          "row": 19,
+          "name": "11.26康宁药业专题片",
+          "type": "宣传片",
+          "stage": "剪辑中",
+          "owner": "戚梓涵",
+          "project_no": "",
+          "timeline": [
+            {
+              "date": "2026-07-01",
+              "content": "补拍"
+            },
+            {
+              "date": "2026-07-01",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-06",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-06",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "脚本确认"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "内景"
+            }
+          ],
+          "task_count": 15,
+          "first_date": "2026-07-01",
+          "last_date": "2026-07-10",
+          "current_task": "2026-07-10 内景",
+          "progress": 20,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 15000,
+          "next_task": "",
+          "current_next": "当前：2026-07-10 内景",
+          "updated_at": "2026-07-01 21:17:00",
+          "created_at": "2026-06-06 10:00:00",
+          "received": true,
+          "received_shoot": true,
+          "received_post": false,
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260728534978",
+              "date": "2026-07-07",
+              "category": "人力成本",
+              "subcategory": "兼职",
+              "amount": 1000,
+              "note": "外拍车费",
+              "source": "排期自动",
+              "staff_name": "许欣怡",
+              "locked": false
+            },
+            {
+              "id": "cost_20260724907728",
+              "date": "2026-07-20",
+              "category": "人力成本",
+              "subcategory": "兼职",
+              "amount": 4500,
+              "note": "临时加人",
+              "source": "手工录入",
+              "staff_name": "姜俊杰",
+              "locked": false
+            }
+          ]
+        },
+        {
+          "row": 20,
+          "name": "4.10远航物流成果汇报片",
+          "type": "纪录片",
+          "stage": "拍摄中",
+          "owner": "姜俊杰",
+          "project_no": "",
+          "timeline": [
+            {
+              "date": "2026-07-02",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-02",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "发布会播放"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "灯光布置"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "内景"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "选址踩点"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "航拍"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "延时摄影"
+            }
+          ],
+          "task_count": 35,
+          "first_date": "2026-07-02",
+          "last_date": "2026-07-05",
+          "current_task": "2026-07-05 延时摄影",
+          "progress": 85,
+          "manual_note": "待确认预算",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "当前：2026-07-05 延时摄影",
+          "updated_at": "2026-07-02 09:42:00",
+          "created_at": "2026-05-02 10:00:00",
+          "arranged": true,
+          "arranged_shoot": true,
+          "arranged_post": true,
+          "received": true,
+          "received_shoot": true,
+          "received_post": false,
+          "scope": "仅拍摄",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 21,
+          "name": "11.12恒泰化工成果汇报片",
+          "type": "纪录片",
+          "stage": "拍摄中",
+          "owner": "",
+          "project_no": "2025-09-0312",
+          "timeline": [
+            {
+              "date": "2026-07-03",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-03",
+              "content": "拍摄"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-04",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-06",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "印制备货"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-09",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-10",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-11",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-11",
+              "content": "审片"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-12",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "棚拍"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "主视觉定稿"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "现场盯场"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "发布会播放"
+            },
+            {
+              "date": "2026-07-20",
+              "content": "调色"
+            }
+          ],
+          "task_count": 30,
+          "first_date": "2026-07-03",
+          "last_date": "2026-07-20",
+          "current_task": "2026-07-20 调色",
+          "progress": 25,
+          "manual_note": "待确认预算",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "当前：2026-07-20 调色",
+          "updated_at": "2026-07-27 17:52:00",
+          "created_at": "2026-06-05 10:00:00",
+          "arranged": true,
+          "arranged_shoot": false,
+          "arranged_post": false,
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260706331167",
+              "date": "2026-07-28",
+              "category": "其他费用",
+              "subcategory": "兼职",
+              "amount": 2000,
+              "note": "临时加人",
+              "source": "排期自动",
+              "staff_name": "许书瑶",
+              "locked": false
+            }
+          ]
+        },
+        {
+          "row": 22,
+          "name": "安和医院新闻",
+          "type": "动画",
+          "stage": "未排期",
+          "owner": "卫欣怡",
+          "item_no": "",
+          "timeline": [],
+          "task_count": 0,
+          "first_date": "",
+          "last_date": "",
+          "current_task": "",
+          "progress": 0,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "",
+          "updated_at": "2026-07-25 09:50:00",
+          "costs": [],
+          "subtasks": [],
+          "created_at": "2026-06-20 10:00:00",
+          "project_no": ""
+        },
+        {
+          "row": 23,
+          "name": "新纪元置业花絮",
+          "type": "新闻短片",
+          "stage": "未排期",
+          "owner": "尤俊杰",
+          "item_no": "",
+          "timeline": [],
+          "task_count": 0,
+          "first_date": "",
+          "last_date": "",
+          "current_task": "",
+          "progress": 0,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "",
+          "updated_at": "2026-07-28 13:48:00",
+          "costs": [],
+          "subtasks": [],
+          "created_at": "2026-06-20 10:00:00",
+          "project_no": ""
+        },
+        {
+          "row": 24,
+          "name": "康宁药业系列视频",
+          "type": "婚礼",
+          "stage": "未排期",
+          "owner": "钱梓涵",
+          "item_no": "",
+          "timeline": [],
+          "task_count": 0,
+          "first_date": "",
+          "last_date": "",
+          "current_task": "",
+          "progress": 0,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "",
+          "updated_at": "2026-07-08 10:27:00",
+          "costs": [],
+          "subtasks": [],
+          "created_at": "2026-06-20 10:00:00",
+          "project_no": ""
+        },
+        {
+          "row": 25,
+          "name": "博远科技快剪",
+          "type": "新闻短片",
+          "stage": "未排期",
+          "owner": "卫思琪",
+          "item_no": "",
+          "timeline": [],
+          "task_count": 0,
+          "first_date": "",
+          "last_date": "",
+          "current_task": "",
+          "progress": 0,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "",
+          "updated_at": "2026-07-19 11:49:00",
+          "costs": [],
+          "subtasks": [],
+          "created_at": "2026-06-20 10:00:00",
+          "project_no": ""
+        },
+        {
+          "row": 26,
+          "name": "盛远重工婚礼",
+          "type": "设计",
+          "stage": "未排期",
+          "owner": "吴文博",
+          "item_no": "",
+          "timeline": [],
+          "task_count": 0,
+          "first_date": "",
+          "last_date": "",
+          "current_task": "",
+          "progress": 0,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "",
+          "updated_at": "2026-07-11 09:48:00",
+          "costs": [],
+          "subtasks": [],
+          "created_at": "2026-06-20 10:00:00",
+          "project_no": ""
+        },
+        {
+          "row": 27,
+          "name": "阳光文体中心系列视频",
+          "type": "素材整理",
+          "stage": "筹备中",
+          "owner": "周泽楷",
+          "project_no": "",
+          "timeline": [
+            {
+              "date": "2026-07-20",
+              "content": "精剪"
+            },
+            {
+              "date": "2026-07-22",
+              "content": "字幕"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "配音"
+            },
+            {
+              "date": "2026-07-26",
+              "content": "分镜确认"
+            }
+          ],
+          "task_count": 4,
+          "first_date": "2026-07-20",
+          "last_date": "2026-07-26",
+          "current_task": "2026-07-26 分镜确认",
+          "progress": 30,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 28000,
+          "next_task": "",
+          "current_next": "当前：2026-07-26 分镜确认",
+          "updated_at": "2026-07-12 10:57:00",
+          "created_at": "2026-06-01 10:00:00",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 28,
+          "name": "周年设计",
+          "type": "新闻短片",
+          "stage": "剪辑中",
+          "owner": "许梓涵",
+          "project_no": "",
+          "timeline": [
+            {
+              "date": "2026-07-12",
+              "content": "外景"
+            },
+            {
+              "date": "2026-07-13",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-14",
+              "content": "调色"
+            },
+            {
+              "date": "2026-07-15",
+              "content": "采访"
+            },
+            {
+              "date": "2026-07-16",
+              "content": "分镜确认"
+            },
+            {
+              "date": "2026-07-17",
+              "content": "甲方改稿"
+            },
+            {
+              "date": "2026-07-18",
+              "content": "拍摄"
+            }
+          ],
+          "task_count": 7,
+          "first_date": "2026-07-12",
+          "last_date": "2026-07-18",
+          "current_task": "2026-07-18 拍摄",
+          "progress": 75,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": 120000,
+          "next_task": "",
+          "current_next": "当前：2026-07-18 拍摄",
+          "updated_at": "2026-07-22 18:07:00",
+          "created_at": "2026-05-20 10:00:00",
+          "scope": "仅后期",
+          "subtasks": [],
+          "costs": []
+        },
+        {
+          "row": 29,
+          "name": "年会新闻短片",
+          "type": "微电影",
+          "stage": "暂停/取消",
+          "owner": "卫文博",
+          "project_no": "2026-02-0034",
+          "timeline": [
+            {
+              "date": "2026-07-04",
+              "content": "粗剪"
+            },
+            {
+              "date": "2026-07-05",
+              "content": "延时摄影"
+            },
+            {
+              "date": "2026-07-06",
+              "content": "素材整理"
+            },
+            {
+              "date": "2026-07-07",
+              "content": "成片交付"
+            },
+            {
+              "date": "2026-07-08",
+              "content": "成片交付"
+            }
+          ],
+          "task_count": 5,
+          "first_date": "2026-07-04",
+          "last_date": "2026-07-08",
+          "current_task": "2026-07-08 成片交付",
+          "progress": 85,
+          "manual_note": "",
+          "priority": "高",
+          "amount": 15000,
+          "next_task": "",
+          "current_next": "当前：2026-07-08 成片交付",
+          "updated_at": "2026-07-18 18:11:00",
+          "created_at": "2026-06-25 10:00:00",
+          "subtasks": [],
+          "costs": [
+            {
+              "id": "cost_20260722711645",
+              "date": "2026-07-23",
+              "category": "人力成本",
+              "subcategory": "全职",
+              "amount": 4500,
+              "note": "剪辑3天",
+              "source": "手工录入",
+              "staff_name": "杨思远",
+              "locked": false
+            },
+            {
+              "id": "cost_20260712617466",
+              "date": "2026-07-06",
+              "category": "人力成本",
+              "subcategory": "全职",
+              "amount": 6000,
+              "note": "配音费",
+              "source": "手工录入",
+              "staff_name": "戚思琪",
+              "locked": false
+            }
+          ]
+        },
+        {
+          "row": 30,
+          "name": "恒泰化工纪实",
+          "type": "大屏",
+          "stage": "待交付",
+          "owner": "卫若曦",
+          "project_no": "2025-06-0825",
+          "timeline": [
+            {
+              "date": "2026-07-15",
+              "content": "配乐"
+            },
+            {
+              "date": "2026-07-19",
+              "content": "包装"
+            },
+            {
+              "date": "2026-07-24",
+              "content": "棚拍"
+            }
+          ],
+          "task_count": 3,
+          "first_date": "2026-07-15",
+          "last_date": "2026-07-24",
+          "current_task": "2026-07-24 棚拍",
+          "progress": 75,
+          "manual_note": "",
+          "priority": "普通",
+          "amount": "",
+          "next_task": "",
+          "current_next": "当前：2026-07-24 棚拍",
+          "updated_at": "2026-07-28 21:27:00",
+          "created_at": "2026-04-24 10:00:00",
+          "arranged": true,
+          "arranged_shoot": true,
+          "arranged_post": false,
+          "subtasks": [],
+          "costs": []
+        }
+      ],
+      "staff": [
+        {
+          "name": "姜俊杰",
+          "status": "正常",
+          "assignment_count": 19,
+          "busy_days": 14,
+          "rest_count": 4,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-16",
+            "time": "8:00-12:00",
+            "content": "分镜确认",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-01",
+              "time": "全天",
+              "content": "灯光布置",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-05",
+              "time": "全天",
+              "content": "设备维护",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-07",
+              "time": "8:00-18:00",
+              "content": "设备维护",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-10",
+              "time": "18:00后",
+              "content": "采访",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-11",
+              "time": "8:00-18:00",
+              "content": "现场盯场",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "全天",
+              "content": "印制备货",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "8:00-12:00",
+              "content": "甲方改稿",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "全天",
+              "content": "延时摄影",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-16",
+              "time": "8:00-12:00",
+              "content": "分镜确认",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "8:00前",
+              "content": "现场盯场",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "8:00-12:00",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-21",
+              "time": "18:00后",
+              "content": "甲方改稿",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-21",
+              "time": "全天",
+              "content": "选址踩点",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "18:00后",
+              "content": "主视觉定稿",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-23",
+              "time": "全天",
+              "content": "审片",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "8:00-12:00",
+              "content": "审片",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "8:00前",
+              "content": "现场盯场",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "13:00-18:00",
+              "content": "内景",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "8:00-18:00",
+              "content": "外景",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "钱若曦",
+          "status": "正常",
+          "assignment_count": 19,
+          "busy_days": 14,
+          "rest_count": 3,
+          "today": [
+            {
+              "date": "2026-07-15",
+              "time": "8:00前",
+              "content": "棚拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "8:00-12:00",
+              "content": "整理库房",
+              "kind": "拍摄"
+            }
+          ],
+          "next_assignment": {
+            "date": "2026-07-16",
+            "time": "8:00前",
+            "content": "成片交付",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-03",
+              "time": "8:00前",
+              "content": "灯光布置",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-03",
+              "time": "13:00-18:00",
+              "content": "选址踩点",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-04",
+              "time": "8:00-12:00",
+              "content": "粗剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-08",
+              "time": "18:00后",
+              "content": "灯光布置",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "全天",
+              "content": "印制备货",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "8:00前",
+              "content": "内景",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "8:00前",
+              "content": "棚拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "8:00-12:00",
+              "content": "整理库房",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-16",
+              "time": "8:00前",
+              "content": "成片交付",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "8:00前",
+              "content": "分镜确认",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "8:00前",
+              "content": "配音",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "18:00后",
+              "content": "延时摄影",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "13:00-18:00",
+              "content": "棚拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-26",
+              "time": "8:00-18:00",
+              "content": "补拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-29",
+              "time": "8:00-12:00",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "全天",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "18:00后",
+              "content": "粗剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "8:00-18:00",
+              "content": "发布会播放",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-31",
+              "time": "13:00-18:00",
+              "content": "灯光布置",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "卫欣怡",
+          "status": "正常",
+          "assignment_count": 17,
+          "busy_days": 14,
+          "rest_count": 1,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-20",
+            "time": "全天",
+            "content": "外景",
+            "kind": "后期"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-01",
+              "time": "全天",
+              "content": "精剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-02",
+              "time": "18:00后",
+              "content": "精剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-07",
+              "time": "8:00-18:00",
+              "content": "外景",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-08",
+              "time": "13:00-18:00",
+              "content": "审片",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "全天",
+              "content": "甲方改稿",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "全天",
+              "content": "海报设计",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-10",
+              "time": "全天",
+              "content": "包装",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-11",
+              "time": "全天",
+              "content": "延时摄影",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "8:00-18:00",
+              "content": "调色",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "18:00后",
+              "content": "精剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "8:00前",
+              "content": "包装",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-14",
+              "time": "18:00后",
+              "content": "甲方改稿",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-20",
+              "time": "全天",
+              "content": "外景",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "8:00前",
+              "content": "甲方改稿",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "8:00-12:00",
+              "content": "配音",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-26",
+              "time": "18:00后",
+              "content": "整理库房",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-28",
+              "time": "8:00-18:00",
+              "content": "调色",
+              "kind": "后期"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "卫文博",
+          "status": "正常",
+          "assignment_count": 20,
+          "busy_days": 14,
+          "rest_count": 2,
+          "today": [
+            {
+              "date": "2026-07-15",
+              "time": "8:00-18:00",
+              "content": "海报设计",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "8:00-12:00",
+              "content": "选址踩点",
+              "kind": "拍摄"
+            }
+          ],
+          "next_assignment": {
+            "date": "2026-07-17",
+            "time": "8:00-18:00",
+            "content": "包装",
+            "kind": "后期"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-02",
+              "time": "8:00-12:00",
+              "content": "审片",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-05",
+              "time": "8:00-12:00",
+              "content": "设备维护",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-06",
+              "time": "8:00-12:00",
+              "content": "字幕",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-06",
+              "time": "8:00-12:00",
+              "content": "包装",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-10",
+              "time": "全天",
+              "content": "字幕",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "8:00前",
+              "content": "部门会议",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "8:00前",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-14",
+              "time": "13:00-18:00",
+              "content": "调色",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "8:00-18:00",
+              "content": "海报设计",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "8:00-12:00",
+              "content": "选址踩点",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "8:00-18:00",
+              "content": "包装",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-18",
+              "time": "全天",
+              "content": "选址踩点",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-18",
+              "time": "8:00-12:00",
+              "content": "字幕",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "全天",
+              "content": "部门会议",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "8:00-12:00",
+              "content": "分镜确认",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-23",
+              "time": "8:00前",
+              "content": "脚本确认",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "13:00-18:00",
+              "content": "成片交付",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "8:00前",
+              "content": "审片",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "13:00-18:00",
+              "content": "精剪",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "8:00-12:00",
+              "content": "延时摄影",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "许书瑶",
+          "status": "正常",
+          "assignment_count": 13,
+          "busy_days": 8,
+          "rest_count": 2,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-16",
+            "time": "18:00后",
+            "content": "延时摄影",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-02",
+              "time": "8:00-12:00",
+              "content": "部门会议",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-06",
+              "time": "8:00前",
+              "content": "审片",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-06",
+              "time": "13:00-18:00",
+              "content": "素材整理",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "13:00-18:00",
+              "content": "延时摄影",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "8:00前",
+              "content": "字幕",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "8:00-12:00",
+              "content": "拍摄",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "全天",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-14",
+              "time": "13:00-18:00",
+              "content": "内景",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-16",
+              "time": "18:00后",
+              "content": "延时摄影",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "8:00前",
+              "content": "配乐",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "18:00后",
+              "content": "棚拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-27",
+              "time": "8:00-12:00",
+              "content": "航拍",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-27",
+              "time": "18:00后",
+              "content": "延时摄影",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "吴文博",
+          "status": "正常",
+          "assignment_count": 10,
+          "busy_days": 8,
+          "rest_count": 1,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-17",
+            "time": "8:00-12:00",
+            "content": "棚拍",
+            "kind": "后期"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-05",
+              "time": "18:00后",
+              "content": "现场盯场",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-10",
+              "time": "8:00-12:00",
+              "content": "印制备货",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "13:00-18:00",
+              "content": "调色",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "13:00-18:00",
+              "content": "脚本确认",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-13",
+              "time": "8:00-18:00",
+              "content": "灯光布置",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-14",
+              "time": "全天",
+              "content": "配音",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "8:00-12:00",
+              "content": "棚拍",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-21",
+              "time": "13:00-18:00",
+              "content": "脚本确认",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-21",
+              "time": "8:00-12:00",
+              "content": "采访",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-29",
+              "time": "全天",
+              "content": "发布会播放",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "施泽楷",
+          "status": "正常",
+          "assignment_count": 8,
+          "busy_days": 8,
+          "rest_count": 0,
+          "today": [
+            {
+              "date": "2026-07-15",
+              "time": "8:00-18:00",
+              "content": "甲方改稿",
+              "kind": "后期"
+            }
+          ],
+          "next_assignment": {
+            "date": "2026-07-20",
+            "time": "全天",
+            "content": "粗剪",
+            "kind": "其他"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-04",
+              "time": "全天",
+              "content": "配乐",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-08",
+              "time": "18:00后",
+              "content": "拍摄",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-14",
+              "time": "18:00后",
+              "content": "精剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "8:00-18:00",
+              "content": "甲方改稿",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-20",
+              "time": "全天",
+              "content": "粗剪",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "8:00-12:00",
+              "content": "成片交付",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-28",
+              "time": "8:00前",
+              "content": "外景",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-31",
+              "time": "8:00-12:00",
+              "content": "部门会议",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "戚梓涵",
+          "status": "正常",
+          "assignment_count": 8,
+          "busy_days": 8,
+          "rest_count": 4,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-17",
+            "time": "13:00-18:00",
+            "content": "内景",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-01",
+              "time": "8:00-12:00",
+              "content": "补拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-02",
+              "time": "8:00前",
+              "content": "主视觉定稿",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "13:00-18:00",
+              "content": "内景",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "18:00后",
+              "content": "精剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-20",
+              "time": "8:00-12:00",
+              "content": "粗剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "8:00-18:00",
+              "content": "素材整理",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "13:00-18:00",
+              "content": "配音",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-31",
+              "time": "全天",
+              "content": "拍摄",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "曹天磊",
+          "status": "正常",
+          "assignment_count": 8,
+          "busy_days": 8,
+          "rest_count": 2,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-17",
+            "time": "8:00-18:00",
+            "content": "字幕",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-02",
+              "time": "8:00-12:00",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-07",
+              "time": "8:00-18:00",
+              "content": "设备维护",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-11",
+              "time": "18:00后",
+              "content": "配音",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "8:00-18:00",
+              "content": "字幕",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "13:00-18:00",
+              "content": "海报设计",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "13:00-18:00",
+              "content": "主视觉定稿",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "13:00-18:00",
+              "content": "发布会播放",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "8:00-12:00",
+              "content": "审片",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "严泽楷",
+          "status": "正常",
+          "assignment_count": 8,
+          "busy_days": 8,
+          "rest_count": 0,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-21",
+            "time": "8:00-12:00",
+            "content": "成片交付",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-06",
+              "time": "8:00-12:00",
+              "content": "发布会播放",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-07",
+              "time": "13:00-18:00",
+              "content": "现场盯场",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "13:00-18:00",
+              "content": "现场盯场",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-10",
+              "time": "8:00前",
+              "content": "补拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-21",
+              "time": "8:00-12:00",
+              "content": "成片交付",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "8:00前",
+              "content": "内景",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "18:00后",
+              "content": "粗剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-29",
+              "time": "8:00前",
+              "content": "补拍",
+              "kind": "后期"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "卫若曦",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 0,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-17",
+            "time": "8:00-18:00",
+            "content": "整理库房",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-01",
+              "time": "8:00-18:00",
+              "content": "选址踩点",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-07",
+              "time": "8:00-12:00",
+              "content": "印制备货",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-11",
+              "time": "13:00-18:00",
+              "content": "外景",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "8:00-18:00",
+              "content": "整理库房",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "许欣怡",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 0,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-25",
+            "time": "全天",
+            "content": "补拍",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-10",
+              "time": "8:00-18:00",
+              "content": "印制备货",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-12",
+              "time": "8:00-12:00",
+              "content": "脚本确认",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "全天",
+              "content": "补拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-28",
+              "time": "8:00-18:00",
+              "content": "包装",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "许梓涵",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 4,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-17",
+            "time": "全天",
+            "content": "配乐",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-05",
+              "time": "18:00后",
+              "content": "设备维护",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "13:00-18:00",
+              "content": "包装",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-10",
+              "time": "8:00-12:00",
+              "content": "整理库房",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-17",
+              "time": "全天",
+              "content": "配乐",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "尤俊杰",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 2,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-26",
+            "time": "13:00-18:00",
+            "content": "拍摄",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-01",
+              "time": "全天",
+              "content": "外景",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-11",
+              "time": "8:00前",
+              "content": "印制备货",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-26",
+              "time": "13:00-18:00",
+              "content": "拍摄",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "13:00-18:00",
+              "content": "整理库房",
+              "kind": "后期"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "施家豪",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 1,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-18",
+            "time": "8:00-12:00",
+            "content": "粗剪",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-12",
+              "time": "8:00前",
+              "content": "设备维护",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-18",
+              "time": "8:00-12:00",
+              "content": "粗剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-23",
+              "time": "18:00后",
+              "content": "外景",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "8:00-18:00",
+              "content": "发布会播放",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "钱家豪",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 3,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-20",
+            "time": "8:00前",
+            "content": "设备维护",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-08",
+              "time": "8:00-18:00",
+              "content": "包装",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-13",
+              "time": "全天",
+              "content": "字幕",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-20",
+              "time": "8:00前",
+              "content": "设备维护",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-23",
+              "time": "8:00-18:00",
+              "content": "主视觉定稿",
+              "kind": "其他"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "华亦凡",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 4,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-22",
+            "time": "13:00-18:00",
+            "content": "精剪",
+            "kind": "其他"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-07",
+              "time": "全天",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-08",
+              "time": "8:00-12:00",
+              "content": "灯光布置",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "8:00-12:00",
+              "content": "精剪",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-22",
+              "time": "13:00-18:00",
+              "content": "精剪",
+              "kind": "其他"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "钱梓涵",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 2,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-24",
+            "time": "全天",
+            "content": "现场盯场",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-08",
+              "time": "13:00-18:00",
+              "content": "配音",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-11",
+              "time": "全天",
+              "content": "灯光布置",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-24",
+              "time": "全天",
+              "content": "现场盯场",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-30",
+              "time": "8:00前",
+              "content": "精剪",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "赵梓涵",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 4,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-19",
+            "time": "13:00-18:00",
+            "content": "包装",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-13",
+              "time": "18:00后",
+              "content": "棚拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "13:00-18:00",
+              "content": "包装",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "18:00后",
+              "content": "配乐",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-29",
+              "time": "全天",
+              "content": "采访",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "郑沐辰",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 3,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-16",
+            "time": "8:00-18:00",
+            "content": "印制备货",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-05",
+              "time": "8:00前",
+              "content": "甲方改稿",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-14",
+              "time": "全天",
+              "content": "延时摄影",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-16",
+              "time": "8:00-18:00",
+              "content": "印制备货",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "13:00-18:00",
+              "content": "选址踩点",
+              "kind": "后期"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "卫思琪",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 4,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-16",
+            "time": "8:00-18:00",
+            "content": "现场盯场",
+            "kind": "后期"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-02",
+              "time": "8:00-18:00",
+              "content": "印制备货",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-14",
+              "time": "13:00-18:00",
+              "content": "分镜确认",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-16",
+              "time": "8:00-18:00",
+              "content": "现场盯场",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-31",
+              "time": "13:00-18:00",
+              "content": "主视觉定稿",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "褚宇轩",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 1,
+          "today": [
+            {
+              "date": "2026-07-15",
+              "time": "18:00后",
+              "content": "素材整理",
+              "kind": "拍摄"
+            }
+          ],
+          "next_assignment": {
+            "date": "2026-07-16",
+            "time": "8:00-18:00",
+            "content": "海报设计",
+            "kind": "后期"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-08",
+              "time": "18:00后",
+              "content": "选址踩点",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "18:00后",
+              "content": "素材整理",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-16",
+              "time": "8:00-18:00",
+              "content": "海报设计",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-25",
+              "time": "8:00-12:00",
+              "content": "整理库房",
+              "kind": "后期"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "戚思琪",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 1,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-16",
+            "time": "13:00-18:00",
+            "content": "素材整理",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-02",
+              "time": "全天",
+              "content": "字幕",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-03",
+              "time": "8:00前",
+              "content": "采访",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-13",
+              "time": "8:00前",
+              "content": "现场盯场",
+              "kind": "其他"
+            },
+            {
+              "date": "2026-07-16",
+              "time": "13:00-18:00",
+              "content": "素材整理",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "杨思远",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 3,
+          "today": [],
+          "next_assignment": {
+            "date": "2026-07-26",
+            "time": "全天",
+            "content": "外景",
+            "kind": "后期"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-02",
+              "time": "8:00前",
+              "content": "现场盯场",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-08",
+              "time": "全天",
+              "content": "部门会议",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-09",
+              "time": "18:00后",
+              "content": "设备维护",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-26",
+              "time": "全天",
+              "content": "外景",
+              "kind": "后期"
+            }
+          ],
+          "suspended": false
+        },
+        {
+          "name": "周泽楷",
+          "status": "空闲",
+          "assignment_count": 4,
+          "busy_days": 4,
+          "rest_count": 4,
+          "today": [
+            {
+              "date": "2026-07-15",
+              "time": "全天",
+              "content": "航拍",
+              "kind": "后期"
+            }
+          ],
+          "next_assignment": {
+            "date": "2026-07-18",
+            "time": "13:00-18:00",
+            "content": "航拍",
+            "kind": "拍摄"
+          },
+          "assignments": [
+            {
+              "date": "2026-07-03",
+              "time": "13:00-18:00",
+              "content": "部门会议",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-15",
+              "time": "全天",
+              "content": "航拍",
+              "kind": "后期"
+            },
+            {
+              "date": "2026-07-18",
+              "time": "13:00-18:00",
+              "content": "航拍",
+              "kind": "拍摄"
+            },
+            {
+              "date": "2026-07-19",
+              "time": "全天",
+              "content": "分镜确认",
+              "kind": "拍摄"
+            }
+          ],
+          "suspended": false
+        }
+      ]
+    }
+  },
+  "summary": {
+    "month_count": 1,
+    "project_count": 30,
+    "staff_count": 25,
+    "by_stage": {
+      "剪辑中": 3,
+      "拍摄中": 7,
+      "已交付": 9,
+      "筹备中": 3,
+      "修改中": 1,
+      "未排期": 5,
+      "暂停/取消": 1,
+      "待交付": 1
+    },
+    "by_type": {
+      "新闻短片": 8,
+      "动画": 2,
+      "纪录片": 4,
+      "新闻": 1,
+      "包装": 2,
+      "婚礼": 2,
+      "大屏": 2,
+      "宣传片": 5,
+      "微电影": 2,
+      "设计": 1,
+      "素材整理": 1
+    },
+    "by_owner": {
+      "卫欣怡": 3,
+      "钱若曦": 1,
+      "曹天磊": 2,
+      "吴文博": 3,
+      "钱家豪": 3,
+      "许书瑶": 1,
+      "郑沐辰": 1,
+      "许梓涵": 2,
+      "尤俊杰": 3,
+      "华亦凡": 1,
+      "未填负责人": 2,
+      "赵梓涵": 1,
+      "戚梓涵": 1,
+      "姜俊杰": 1,
+      "钱梓涵": 1,
+      "卫思琪": 1,
+      "周泽楷": 1,
+      "卫文博": 1,
+      "卫若曦": 1
+    },
+    "staff_totals": [
+      {
+        "name": "姜俊杰",
+        "assignment_count": 19,
+        "busy_days": 14,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "钱若曦",
+        "assignment_count": 19,
+        "busy_days": 14,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "卫欣怡",
+        "assignment_count": 17,
+        "busy_days": 14,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "卫文博",
+        "assignment_count": 20,
+        "busy_days": 14,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "许书瑶",
+        "assignment_count": 13,
+        "busy_days": 8,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "吴文博",
+        "assignment_count": 10,
+        "busy_days": 8,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "施泽楷",
+        "assignment_count": 8,
+        "busy_days": 8,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "戚梓涵",
+        "assignment_count": 8,
+        "busy_days": 8,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "曹天磊",
+        "assignment_count": 8,
+        "busy_days": 8,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "严泽楷",
+        "assignment_count": 8,
+        "busy_days": 8,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "卫若曦",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "许欣怡",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "许梓涵",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "尤俊杰",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "施家豪",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "钱家豪",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "华亦凡",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "钱梓涵",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "赵梓涵",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "郑沐辰",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "卫思琪",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "褚宇轩",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "戚思琪",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "杨思远",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      },
+      {
+        "name": "周泽楷",
+        "assignment_count": 4,
+        "busy_days": 4,
+        "months": [
+          "2026-07"
+        ]
+      }
+    ]
+  },
+  "staff_profiles": {
+    "姜俊杰": {
+      "name": "姜俊杰",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "纪实",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "无人机飞手",
+        "包装师"
+      ]
+    },
+    "钱若曦": {
+      "name": "钱若曦",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "唯美",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "包装师"
+      ]
+    },
+    "卫欣怡": {
+      "name": "卫欣怡",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "全能",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑师",
+        "无人机飞手"
+      ]
+    },
+    "卫文博": {
+      "name": "卫文博",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "纪实",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "平面"
+      ]
+    },
+    "许书瑶": {
+      "name": "许书瑶",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "稳重",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "摄影师",
+        "无人机飞手"
+      ]
+    },
+    "吴文博": {
+      "name": "吴文博",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "全能",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "包装师"
+      ]
+    },
+    "施泽楷": {
+      "name": "施泽楷",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "稳重",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑助理",
+        "摄影学徒"
+      ]
+    },
+    "戚梓涵": {
+      "name": "戚梓涵",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "快剪",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "无人机飞手"
+      ]
+    },
+    "曹天磊": {
+      "name": "曹天磊",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "快剪",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑学徒",
+        "摄影学徒"
+      ]
+    },
+    "严泽楷": {
+      "name": "严泽楷",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑学徒",
+        "剪辑师"
+      ]
+    },
+    "卫若曦": {
+      "name": "卫若曦",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑助理"
+      ]
+    },
+    "许欣怡": {
+      "name": "许欣怡",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "稳重",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑助理",
+        "无人机飞手"
+      ]
+    },
+    "许梓涵": {
+      "name": "许梓涵",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "快剪",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "无人机飞手",
+        "剪辑助理"
+      ]
+    },
+    "尤俊杰": {
+      "name": "尤俊杰",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "唯美",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "无人机飞手",
+        "摄影师"
+      ]
+    },
+    "施家豪": {
+      "name": "施家豪",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "快剪",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "摄影师",
+        "包装师"
+      ]
+    },
+    "钱家豪": {
+      "name": "钱家豪",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "全能",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "摄影师"
+      ]
+    },
+    "华亦凡": {
+      "name": "华亦凡",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "全能",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑师"
+      ]
+    },
+    "钱梓涵": {
+      "name": "钱梓涵",
+      "employment": "全职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "",
+      "address": "",
+      "day_rate": "",
+      "half_day_rate": "",
+      "note": "",
+      "roles": [
+        "剪辑学徒",
+        "平面"
+      ]
+    },
+    "赵梓涵": {
+      "name": "赵梓涵",
+      "employment": "兼职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "快剪",
+      "address": "",
+      "day_rate": "1200",
+      "half_day_rate": "300",
+      "note": "",
+      "roles": [
+        "平面",
+        "剪辑师"
+      ]
+    },
+    "郑沐辰": {
+      "name": "郑沐辰",
+      "employment": "兼职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "唯美",
+      "address": "",
+      "day_rate": "1200",
+      "half_day_rate": "500",
+      "note": "",
+      "roles": [
+        "剪辑助理",
+        "包装师"
+      ]
+    },
+    "卫思琪": {
+      "name": "卫思琪",
+      "employment": "兼职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "快剪",
+      "address": "",
+      "day_rate": "1000",
+      "half_day_rate": "500",
+      "note": "",
+      "roles": [
+        "摄影学徒"
+      ]
+    },
+    "褚宇轩": {
+      "name": "褚宇轩",
+      "employment": "兼职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "全能",
+      "address": "",
+      "day_rate": "1200",
+      "half_day_rate": "300",
+      "note": "",
+      "roles": [
+        "剪辑学徒",
+        "平面"
+      ]
+    },
+    "戚思琪": {
+      "name": "戚思琪",
+      "employment": "兼职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "",
+      "address": "",
+      "day_rate": "1000",
+      "half_day_rate": "500",
+      "note": "",
+      "roles": [
+        "平面",
+        "摄影师"
+      ]
+    },
+    "杨思远": {
+      "name": "杨思远",
+      "employment": "兼职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "唯美",
+      "address": "",
+      "day_rate": "1000",
+      "half_day_rate": "500",
+      "note": "",
+      "roles": [
+        "剪辑学徒",
+        "平面"
+      ]
+    },
+    "周泽楷": {
+      "name": "周泽楷",
+      "employment": "兼职",
+      "phone": "",
+      "basic": "",
+      "skills": "",
+      "style": "唯美",
+      "address": "",
+      "day_rate": "800",
+      "half_day_rate": "500",
+      "note": "",
+      "roles": [
+        "剪辑师"
+      ]
+    }
+  },
+  "updated_at": "2026-07-31 18:00:00",
+  "amount_hidden": false
+}
