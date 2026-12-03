@@ -919,7 +919,7 @@ def save_video_data_file(data, backup=True):
     fd, tmp = tempfile.mkstemp(prefix=".video_schedule_", suffix=".tmp", dir=VIDEO_DIR)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=2)
+            json.dump(data, f, ensure_ascii=False, indent=2, allow_nan=False)
             f.write("\n")
             f.flush()
             os.fsync(f.fileno())
@@ -1249,7 +1249,7 @@ def _scrub_video_amounts(vdata):
             p["amount"] = ""
             p["costs"] = []
     for _name, prof in (vdata.get("staff_profiles") or {}).items():
-        for _k in ("day_rate", "half_day_rate", "note", "basic"):
+        for _k in ("day_rate", "half_day_rate", "note", "basic", "phone", "address"):
             prof[_k] = ""
     return vdata
 
@@ -2798,6 +2798,10 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
             return
 
         if suffix == "assign":
+            if task.get("status") == "已安排" and task.get("hrpm_refs") and not task.get("pending_resync"):
+                self._send_json({"success": True, "task": task, "written": task["hrpm_refs"]}); return
+            if task.get("status") != "待接单" or task.get("hrpm_refs"):
+                self._send_json({"error": "任务已接单或状态不允许，请使用同步操作"}, 409); return
             written = _tp_write_hrpm(task, pf)
             task["assignments"] = written
             task["hrpm_refs"] = written
@@ -3169,6 +3173,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 self._send_json({"config": ef.load_config()})
                 return
             elif path == "/api/project-center/cost-profit":
+                if not self._is_admin():
+                    self._send_json({"error": "仅管理员可查看成本利润"}, 403); return
                 key = parse_qs(parsed.query).get("key", [""])[0]
                 try:
                     key = int(key)
@@ -4124,6 +4130,10 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
             task = next((t for t in data.get("tasks", []) if t.get("_key") == key), None)
             if not task:
                 self._send_json({"error": "任务不存在"}, 404); return
+            if task.get("status") == "已安排" and task.get("hrpm_refs") and not task.get("pending_resync"):
+                self._send_json({"success": True, "task": task, "written": task["hrpm_refs"]}); return
+            if task.get("status") != "待接单" or task.get("hrpm_refs"):
+                self._send_json({"error": "任务已接单或状态不允许，请使用同步操作"}, 409); return
             written = []
             if task.get("category", "日常任务") == "项目制作":
                 written = _petro_write_hrpm_project(task)
@@ -5011,6 +5021,9 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
             self._require_video_auth(api=True)
             return
 
+        if path.startswith("/api/video-schedule/") and not self._is_admin():
+            self._send_json({"error": "仅管理员可修改视频部排期"}, 403); return
+
         # ─── 通话纪要（多次上传文字 → AI 总结 → 按上传时间标日期）───
         if path == "/api/video-schedule/communication-add":
             try:
@@ -5074,7 +5087,12 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 date = str(body.get("date", "")).strip()
                 category = str(body.get("category", "")).strip()
                 subcategory = str(body.get("subcategory", "")).strip()
-                amount = float(body.get("amount", 0))
+                import math
+                try:
+                    amount = float(body.get("amount", 0))
+                    if not math.isfinite(amount): raise ValueError()
+                except (TypeError, ValueError, OverflowError):
+                    self._send_json({"error": "金额必须为有效数字"}, 400); return
                 note = str(body.get("note", "")).strip()
                 if not month or not row or not category:
                     self._send_json({"error": "缺少必要参数"}, 400); return
@@ -5113,7 +5131,12 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 date = str(body.get("date", "")).strip()
                 category = str(body.get("category", "")).strip()
                 subcategory = str(body.get("subcategory", "")).strip()
-                amount = float(body.get("amount", 0))
+                import math
+                try:
+                    amount = float(body.get("amount", 0))
+                    if not math.isfinite(amount): raise ValueError()
+                except (TypeError, ValueError, OverflowError):
+                    self._send_json({"error": "金额必须为有效数字"}, 400); return
                 note = str(body.get("note", "")).strip()
                 if not month or not row or not cost_id:
                     self._send_json({"error": "缺少必要参数"}, 400); return
@@ -5436,9 +5459,9 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                         pr = a.get("project_row", "")
                         if isinstance(pr, float) and pr.is_integer():
                             pr = int(pr)
-                        same_day_proj = (a.get("date") == day and str(pr or "") == str(row) and not a.get("subtask_id"))
+                        same_day_proj = (a.get("date") == day and str(pr or "") == str(row) and a.get("subtask_id") is None)
                         lid = a.get("link_id")
-                        if same_day_proj and s.get("name") not in new_names:
+                        if same_day_proj and (not lid or lid not in new_link_ids):
                             continue  # 人已不在当天安排里（含无 link_id 老记录）
                         if lid and lid in lid_owner and lid_owner[lid] != s.get("name"):
                             continue  # link_id 已归属他人（下拉框换人残留）
@@ -5596,13 +5619,16 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 deleted_id = subtasks[idx].get("id")
                 subtasks.pop(idx)
                 # 删除该子任务关联的人员排期（按稳定 id，避免索引错位）
-                if deleted_id:
+                if deleted_id is not None:
                     mdata_del = vdata.get("months", {}).get(month, {})
                     for s in mdata_del.get("staff", []):
-                        before = len(s.get("assignments", []))
-                        s["assignments"][:] = [a for a in s.get("assignments", []) if a.get("subtask_id") != deleted_id]
-                        if len(s.get("assignments", [])) != before:
+                        assignments = s.get("assignments", [])
+                        removed = [a for a in assignments if str(a.get("project_row")) == str(row) and a.get("subtask_id") == deleted_id]
+                        if removed:
+                            s["assignments"] = [a for a in assignments if a not in removed]
                             _recompute_video_staff_member(s)
+                            for day in {a.get("date") for a in removed if a.get("date")}:
+                                _auto_sync_staff_costs(vdata, month, day, s.get("name"), [a for a in s["assignments"] if a.get("date") == day])
                 proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_video_data_file(vdata)
                 self._send_json({"success": True})
@@ -5632,7 +5658,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 if idx >= len(subtasks):
                     self._send_json({"error": "子任务不存在"}, 404); return
                 st = subtasks[idx]
-                st_id = st.get("id") or _new_link_id()
+                st_id = st.get("id") if st.get("id") is not None else _new_link_id()
                 st["id"] = st_id
                 stname = str(st.get("name", "") or "").strip()
                 staff = mdata.setdefault("staff", [])
@@ -5820,6 +5846,15 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                                     a["name"] = new_name
                         # 更新项目 staff_by_date 中的人员名
                         for p in mdata.get("projects", []):
+                            if p.get("owner") == old_name:
+                                p["owner"] = new_name
+                            for task in [p] + (p.get("subtasks") or []):
+                                for node in task.get("timeline") or []:
+                                    if node.get("staff") == old_name:
+                                        node["staff"] = new_name
+                            for cost in p.get("costs") or []:
+                                if cost.get("staff_name") == old_name:
+                                    cost["staff_name"] = new_name
                             sbd = p.get("staff_by_date", {})
                             for day, items in sbd.items():
                                 for item in items:
@@ -5881,6 +5916,11 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     self._send_json({"error": "缺少人员姓名"}, 400); return
                 vdata = load_video_data_file()
                 
+                for mdata in vdata.get("months", {}).values():
+                    has_schedule = any(s.get("name") == name and s.get("assignments") for s in mdata.get("staff", []))
+                    has_project = any(p.get("owner") == name or any(c.get("staff_name") == name for c in p.get("costs", [])) or any(t.get("staff") == name for task in [p] + (p.get("subtasks") or []) for t in task.get("timeline", [])) for p in mdata.get("projects", []))
+                    if has_schedule or has_project:
+                        self._send_json({"error": "人员存在历史排期、项目或成本，请保留档案并使用挂起功能"}, 409); return
                 # 从全局档案删除
                 if "staff_profiles" in vdata and name in vdata["staff_profiles"]:
                     del vdata["staff_profiles"][name]
@@ -5914,7 +5954,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 _ensure_video_defaults(vdata)
                 
                 # 只针对指定月份设置挂起状态
-                mdata = vdata.setdefault("months", {}).get(month, {})
+                mdata = vdata.setdefault("months", {}).setdefault(month, {"month": month, "dates": [], "projects": [], "staff": []})
                 staff = mdata.setdefault("staff", [])
                 person = next((s for s in staff if s.get("name") == name), None)
                 if person:
@@ -5960,7 +6000,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 # 单日编辑应展示/保存该员工当天全部时间段；保存时覆盖当天所有旧记录（含Excel原始记录），否则无法删除/修改原排期。
                 old_day_assignments = [a for a in person.setdefault("assignments", []) if a.get("date") == day]
                 # 保留子任务排期：子任务归子任务编辑器管，人员侧整日覆盖不删子任务条目
-                assignments = [a for a in person.setdefault("assignments", []) if a.get("date") != day or a.get("subtask_id")]
+                assignments = [a for a in person.setdefault("assignments", []) if a.get("date") != day or a.get("subtask_id") is not None]
                 projects = {str(p.get("row")): p for p in mdata.get("projects", [])}
                 # Build reverse index: project name → row
                 proj_by_name = {}
@@ -6004,6 +6044,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                         "project_row": int(prow) if prow.isdigit() else prow, "project_name": pname,
                         "time_slot": time_slot,
                         "break_type": break_type, "break_custom": break_custom,
+                        "billing": str(b.get("billing") or "自动"), "custom_amount": str(b.get("custom_amount") or ""),
+                        "equipment": str(b.get("equipment") or "公司提供"),
                         "link_id": link_id,
                     })
                 person["assignments"] = assignments
@@ -6015,8 +6057,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 if day not in mdata.setdefault("dates", []):
                     mdata["dates"].append(day); mdata["dates"] = sorted(mdata["dates"])
                 # ─── 自动同步排期到项目成本 ───
-                _subtask_blocks = [a for a in person.get("assignments", []) if a.get("date") == day and a.get("subtask_id")]
-                _auto_sync_staff_costs(vdata, month, day, name, (blocks or []) + _subtask_blocks)
+                _auto_sync_staff_costs(vdata, month, day, name, [a for a in person.get("assignments", []) if a.get("date") == day])
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "staff": person})
             except Exception as e:
