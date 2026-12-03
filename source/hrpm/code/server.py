@@ -1192,6 +1192,31 @@ def _enrich_video_links(data):
 
 
 
+def _valid_video_month_day(month, day):
+    try:
+        return date.fromisoformat(day).isoformat() == day and day[:7] == month
+    except (ValueError, TypeError):
+        return False
+
+
+def _video_validate_timeline_move(mdata, row, timeline, old_day, subtask_id=None):
+    """Reject an ambiguous linked move before changing any record."""
+    seen = set()
+    for node in timeline:
+        if node.get("date") != old_day or not (node.get("staff") or node.get("link_id")):
+            continue
+        lid, name = node.get("link_id"), node.get("staff")
+        if not lid or not isinstance(name, str) or not name or lid in seen:
+            raise _VideoSyncConflict("关联排期不完整或重复，请先核对人员排期")
+        seen.add(lid)
+        hits = [(person, a) for person in mdata.get("staff", []) for a in person.get("assignments", []) if a.get("link_id") == lid]
+        if len(hits) != 1:
+            raise _VideoSyncConflict("关联人员排期不存在或重复，请先核对")
+        person, a = hits[0]
+        if person.get("name") != name or a.get("date") != old_day or str(a.get("project_row")) != str(row) or a.get("subtask_id") != subtask_id:
+            raise _VideoSyncConflict("关联人员排期不一致，请先核对")
+
+
 def _new_link_id():
     return secrets.token_hex(6)
 
@@ -5556,16 +5581,17 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 if path.endswith("timeline-day-save"):
                     day = str(body.get("date", "")).strip()
                     content = str(body.get("content", "")).strip()
-                    if not day:
-                        self._send_json({"error": "缺少日期"}, 400); return
-                    timeline = [t for t in timeline if str(t.get("date", "")).strip() != day]
+                    if not _valid_video_month_day(month, day):
+                        self._send_json({"error": "日期必须属于所选月份"}, 400); return
+                    timeline = [t for t in timeline if str(t.get("date", "")).strip() != day or t.get("staff") or t.get("link_id")]
                     for line in [x.strip() for x in content.replace("；", "\n").replace(";", "\n").splitlines() if x.strip()]:
                         timeline.append({"date": day, "content": line})
                 else:
                     old_day = str(body.get("old_date", "")).strip()
                     new_day = str(body.get("new_date", "")).strip()
-                    if not old_day or not new_day:
-                        self._send_json({"error": "缺少原日期或新日期"}, 400); return
+                    if not (_valid_video_month_day(month, old_day) and _valid_video_month_day(month, new_day)) or old_day == new_day:
+                        self._send_json({"error": "请选择同月内两个不同日期"}, 400); return
+                    _video_validate_timeline_move(vdata["months"][month], row, timeline, old_day)
                     moved = False
                     staff_moves = []
                     for t in timeline:
@@ -5597,6 +5623,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "project": proj})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
@@ -5787,7 +5815,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 idx = int(body.get("subtask_index", -1))
                 day = str(body.get("date", "")).strip()
                 content = str(body.get("content", "")).strip()
-                if not month or not row or idx < 0 or not day:
+                if not month or not row or idx < 0 or not _valid_video_month_day(month, day):
                     self._send_json({"error": "缺少参数"}, 400); return
                 vdata = load_video_data_file()
                 projects = vdata.get("months", {}).get(month, {}).get("projects", [])
@@ -5798,13 +5826,15 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 if idx >= len(subtasks):
                     self._send_json({"error": "子任务不存在"}, 404); return
                 timeline = list(subtasks[idx].get("timeline") or [])
-                timeline = [t for t in timeline if str(t.get("date", "")).strip() != day]
+                timeline = [t for t in timeline if str(t.get("date", "")).strip() != day or t.get("staff") or t.get("link_id")]
                 for line in [x.strip() for x in content.replace("；", "\n").replace(";", "\n").splitlines() if x.strip()]:
                     timeline.append({"date": day, "content": line})
                 subtasks[idx]["timeline"] = timeline
                 proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "subtask": subtasks[idx]})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
@@ -5817,7 +5847,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 idx = int(body.get("subtask_index", -1))
                 old_day = str(body.get("old_date", "")).strip()
                 new_day = str(body.get("new_date", "")).strip()
-                if not month or not row or idx < 0 or not old_day or not new_day:
+                if not month or not row or idx < 0 or not (_valid_video_month_day(month, old_day) and _valid_video_month_day(month, new_day)) or old_day == new_day:
                     self._send_json({"error": "缺少参数"}, 400); return
                 vdata = load_video_data_file()
                 projects = vdata.get("months", {}).get(month, {}).get("projects", [])
@@ -5828,6 +5858,9 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 if idx >= len(subtasks):
                     self._send_json({"error": "子任务不存在"}, 404); return
                 timeline = list(subtasks[idx].get("timeline") or [])
+                if any(t.get("date") == old_day and (t.get("staff") or t.get("link_id")) for t in timeline) and subtasks[idx].get("id") is None:
+                    raise _VideoSyncConflict("子任务缺少稳定 ID，请先核对")
+                _video_validate_timeline_move(vdata["months"][month], row, timeline, old_day, subtasks[idx].get("id"))
                 moved = False
                 staff_moves = []
                 for t in timeline:
@@ -5858,6 +5891,8 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 proj["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_video_data_file(vdata)
                 self._send_json({"success": True, "subtask": subtasks[idx]})
+            except _VideoSyncConflict as e:
+                self._send_json({"error": str(e)}, 409)
             except Exception as e:
                 self._send_json({"error": str(e)}, 500)
             return
