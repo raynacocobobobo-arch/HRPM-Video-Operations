@@ -4718,7 +4718,10 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
 
         # ─── 写操作统一角色拦截：除医院系统外，所有 POST 写操作要求 admin ───
         # 例外：EOS 费用报销端点自带逐节点权限校验（员工提交/审批人审批/出纳打款），不走统一 admin 拦截
-        if not path.startswith("/api/hospital-publish/") and not path.startswith("/api/project-center/expense-"):
+        # HRPM confirmation/feedback have their own authentication, ownership and revision checks.
+        if (not path.startswith("/api/hospital-publish/")
+                and not path.startswith("/api/project-center/expense-")
+                and path not in ("/api/video-schedule/task-confirm", "/api/video-schedule/task-feedback")):
             info = self._session_info()
             if info and info.get("role") != "admin":
                 self._send_json({"error": "只读账号无编辑权限，请联系管理员"}, 403)
