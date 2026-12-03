@@ -25,14 +25,14 @@ PUBLISH_DATA_FILES = {
 }
 PUBLISH_CONFIGS = {
     "renmin": {
-        "project": "任丘市人民医院账号运营项目",
-        "title": "任丘市人民医院6账号发布统计表",
-        "accounts": ["任丘市人民医院官方蓝V", "李小东", "魏伟华", "张明", "李一凡", "李朝辉"],
+        "project": "示例医院甲账号运营项目",
+        "title": "示例医院甲6账号发布统计表",
+        "accounts": ["示例医院甲官方蓝V", "示例账号01", "示例账号02", "示例账号03", "示例账号04", "示例账号05"],
     },
     "huabei": {
-        "project": "华北石油管理局总医院账号运营项目",
-        "title": "华北石油管理局总医院6账号发布统计表",
-        "accounts": ["华北石油管理局总医院", "刘利民", "吴雅楠", "王炎", "李滨", "口腔医学中心"],
+        "project": "示例医院乙账号运营项目",
+        "title": "示例医院乙6账号发布统计表",
+        "accounts": ["示例医院乙", "示例账号06", "示例账号07", "示例账号08", "示例账号09", "口腔医学中心"],
     },
 }
 PUBLISH_DASHBOARD_FILE = os.path.join(PUBLISH_DIR, "publish_tracker.html")
@@ -236,8 +236,8 @@ def _petro_available_staff(shoot_date):
             for a in s.get("assignments", []):
                 if str(a.get("date", ""))[:10] == str(shoot_date)[:10]:
                     busy.add(s.get("name", ""))
-        # 别名归一：员工13=员工16，张建波=员工11
-        alias = {"员工13": "员工16", "张建波": "员工11"}
+        # 别名归一：员工13=员工16，员工48=员工11
+        alias = {"员工13": "员工16", "员工48": "员工11"}
         busy_norm = {alias.get(n, n) for n in busy}
         free = [p for p in photographers if alias.get(p, p) not in busy_norm]
         return free
@@ -595,15 +595,15 @@ def _ai_summarize_communication(text):
     except Exception as e:
         return None, str(e)
 
-# Cookie-based auth (密码明文可见)
-AUTH_USER = "admin"
-AUTH_PASS = "Aa123456.."
-VIDEO_AUTH_USER = "admin"
-VIDEO_AUTH_PASS = "Aa123456.."
-HOSPITAL_AUTH_USER = "yiyuan"
-HOSPITAL_AUTH_PASS = "Ly940627@"
-EOS_AUTH_USER = "admin"
-EOS_AUTH_PASS = "Aa123456.."
+# Legacy auth settings; no credential defaults.
+AUTH_USER = os.environ.get("HRPM_AUTH_USER", "")
+AUTH_PASS = os.environ.get("HRPM_AUTH_PASS", "")
+VIDEO_AUTH_USER = os.environ.get("HRPM_VIDEO_AUTH_USER", "")
+VIDEO_AUTH_PASS = os.environ.get("HRPM_VIDEO_AUTH_PASS", "")
+HOSPITAL_AUTH_USER = os.environ.get("HRPM_HOSPITAL_AUTH_USER", "")
+HOSPITAL_AUTH_PASS = os.environ.get("HRPM_HOSPITAL_AUTH_PASS", "")
+EOS_AUTH_USER = os.environ.get("HRPM_EOS_AUTH_USER", "")
+EOS_AUTH_PASS = os.environ.get("HRPM_EOS_AUTH_PASS", "")
 TOKEN_SECRET = hashlib.sha256(secrets.token_hex(32).encode()).hexdigest()
 hospital_active_tokens = set()
 
@@ -954,18 +954,18 @@ def _pull_eos_to_hrpm(proj, month):
 
 VIDEO_DEFAULT_STAFF = [
     ("员工14", "全职"), ("员工19", "全职"), ("员工23", "全职"), ("员工32", "全职"),
-    ("员工27", "兼职"), ("周涛", "兼职"), ("李朋", "兼职"), ("员工33", "全职"),
-    ("廉锋", "兼职"), ("廊坊摄影师陈克亮", "兼职"), ("赵嘉华", "兼职"),
+    ("员工27", "兼职"), ("员工42", "兼职"), ("员工43", "兼职"), ("员工33", "全职"),
+    ("员工44", "兼职"), ("员工41", "兼职"), ("员工45", "兼职"),
 
     ("员工01", "兼职"),
     ("员工07", "全职"),
     ("员工10", "全职"),
-    ("宋倩", "全职"),
+    ("员工46", "全职"),
     ("员工11", "全职"),
     ("员工13", "全职"),
     ("员工17", "全职"),
     ("员工18", "全职"),
-    ("田悦颖", "全职"),
+    ("员工47", "全职"),
     ("员工26", "全职"),
     ("员工29", "全职"),
     ("员工35", "全职"),
@@ -975,10 +975,10 @@ VIDEO_DEPARTED = {"员工38", "员工23"}
 VIDEO_TASK_CATEGORIES = ["拍摄", "剪辑", "包装", "平面"]
 VIDEO_ROLE_OPTIONS = ["摄影师", "摄影学徒", "摄影助理", "剪辑师", "剪辑学徒", "剪辑助理", "包装师", "平面设计师", "文案", "经理", "影视灯光师"]
 VIDEO_ROLE_ORDER = {
-    "摄影师": ["员工16", "员工13", "员工26", "员工32", "员工14", "员工19", "员工27", "周涛", "李朋", "廉锋", "廊坊摄影师陈克亮", "赵嘉华"],
+    "摄影师": ["员工16", "员工13", "员工26", "员工32", "员工14", "员工19", "员工27", "员工42", "员工43", "员工44", "员工41", "员工45"],
     "摄影学徒": [],
     "摄影助理": [],
-    "剪辑师": ["员工37", "员工10", "员工07", "员工11", "张建波", "员工29", "员工33", "田悦颖", "宋倩", "员工23"],
+    "剪辑师": ["员工37", "员工10", "员工07", "员工11", "员工48", "员工29", "员工33", "员工47", "员工46", "员工23"],
     "剪辑学徒": [],
     "包装师": ["员工17", "员工35", "员工01"],
     "平面设计师": ["员工18"],
@@ -987,7 +987,7 @@ VIDEO_ROLE_ORDER = {
     "影视灯光师": [],
     "剪辑助理": [],
 }
-VIDEO_NAME_ALIASES = {"员工13": "员工16", "张建波": "员工11"}
+VIDEO_NAME_ALIASES = {"员工13": "员工16", "员工48": "员工11"}
 
 def _video_today():
     return date.today().isoformat()
@@ -1965,14 +1965,14 @@ body{font-family:-apple-system,'PingFang SC',sans-serif;background:#fff;color:#1
         ("qicai", "器材出入库", "/qicai2/", "/static/logo-qicai.png", "器材登记与借还管理"),
         ("laowu", "劳务工时", "/laowu/", "/static/logo-laowu.png", "外包劳务工时填报与工资统计"),
         ("laowu-admin", "劳务后台", "/laowu/admin", "/static/logo-laowu-admin.png", "劳务工时管理与工资统计"),
-        ("wedding", "婚礼网页前端", "https://bjenwan.com/wedding/", "/static/logo-wedding.png", "婚礼作品展示与咨询"),
-        ("wedding-admin", "婚礼后台", "https://bjenwan.com/wedding/admin", "/static/logo-wedding-admin.png", "婚礼作品管理"),
-        ("wedding-checklist", "婚礼跟拍手册", "https://bjenwan.com/shotlist/", "/static/logo-wedding-checklist.png", "婚礼跟拍必拍镜头清单"),
-        ("shotlist-2", "婚礼拍摄手册 2.0", "https://bjenwan.com/shotlist-v50/", "/static/logo-shotlist2.png", "摄影师现场必拍清单 · 全部/未拍/已拍筛选"),
-        ("shotlist-2-admin", "婚礼手册后台 2.0", "https://bjenwan.com/shotlist-v50/admin.html", "/static/logo-shotlist2-admin.png", "编辑必拍项与话术 · 发布后全公司同步"),
-        ("todo", "待办清单", "https://bjenwan.com/todo/", "/static/logo-todo.png", "个人云端待办，每人独立存档"),
-        ("site", "公司官网前端", "https://bjenwan.com/", "/static/logo-site.png", "恩万传媒官方网站"),
-        ("site-admin", "官网后台", "https://bjenwan.com/admin", "/static/logo-site-admin.png", "官网内容管理"),
+        ("wedding", "婚礼网页前端", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/wedding/", "/static/logo-wedding.png", "婚礼作品展示与咨询"),
+        ("wedding-admin", "婚礼后台", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/wedding/admin", "/static/logo-wedding-admin.png", "婚礼作品管理"),
+        ("wedding-checklist", "婚礼跟拍手册", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/shotlist/", "/static/logo-wedding-checklist.png", "婚礼跟拍必拍镜头清单"),
+        ("shotlist-2", "婚礼拍摄手册 2.0", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/shotlist-v50/", "/static/logo-shotlist2.png", "摄影师现场必拍清单 · 全部/未拍/已拍筛选"),
+        ("shotlist-2-admin", "婚礼手册后台 2.0", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/shotlist-v50/admin.html", "/static/logo-shotlist2-admin.png", "编辑必拍项与话术 · 发布后全公司同步"),
+        ("todo", "待办清单", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/todo/", "/static/logo-todo.png", "个人云端待办，每人独立存档"),
+        ("site", "公司官网前端", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/", "/static/logo-site.png", "恩万传媒官方网站"),
+        ("site-admin", "官网后台", os.environ.get("HRPM_PORTAL_ORIGIN", "https://example.invalid").rstrip("/") + "/admin", "/static/logo-site-admin.png", "官网内容管理"),
         ("skills", "AI 技能", "/static/skills.html", "/static/logo-eos.png", "恩万 AI 能力清单"),
         ("common-tools", "常用软件", "/static/common-tools.html", "/static/logo-scene-cutter.png", "切片工具 · 硬盘扫描工具"),
         ("staff-roster", "员工档案", "/static/staff-roster.html", "/static/logo-staff.png", "按部门查通讯录 · 本人可看自己密码"),
@@ -1994,7 +1994,7 @@ body{font-family:-apple-system,'PingFang SC',sans-serif;background:#fff;color:#1
         def card(href, icon, t, d):
             if href.startswith("/qicai2"):
                 try:
-                    _v = time.strftime("%m%d%H%M", time.localtime(os.path.getmtime("/home/ubuntu/.hermes/qicai/server.py")))
+                    _v = time.strftime("%m%d%H%M", time.localtime(os.path.getmtime(os.path.expanduser("~/.hermes/qicai/server.py"))))
                     href = "/qicai2/?v=" + _v
                 except Exception:
                     pass
@@ -3548,7 +3548,9 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
             params = parse_qs(raw)
             user = params.get("username", [""])[0].strip()
             pw = params.get("password", [""])[0].strip()
-            if user == HOSPITAL_AUTH_USER and pw == HOSPITAL_AUTH_PASS:
+            if (HOSPITAL_AUTH_USER and HOSPITAL_AUTH_PASS
+                    and secrets.compare_digest(user.encode("utf-8"), HOSPITAL_AUTH_USER.encode("utf-8"))
+                    and secrets.compare_digest(pw.encode("utf-8"), HOSPITAL_AUTH_PASS.encode("utf-8"))):
                 tok = secrets.token_hex(32)
                 hospital_active_tokens.add(tok)
                 self.send_response(302)

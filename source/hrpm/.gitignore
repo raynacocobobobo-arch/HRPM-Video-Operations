@@ -1,0 +1,18 @@
+# Local-only credentials and data
+.env
+.env.*
+!.env.example
+**/__pycache__/
+*.py[cod]
+*.bak
+*.tmp
+*.xlsx
+*.xls
+*.json
+*.jsonl
+*.db
+*.sqlite*
+*.pem
+*.key
+**/uploads/
+**/backups/

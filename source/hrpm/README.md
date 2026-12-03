@@ -1,50 +1,16 @@
-# HRPM 源码（脱敏版）
+# HRPM 开发源码（脱敏版）
 
-生成时间：2026-12-03 13:56
-代码总量：513 KB（不含任何数据）
+本目录为开发用源码，非生产部署包。保留 HRPM 原有 API、角色机制、业务逻辑及 JSON 字段；不包含业务数据库或生产凭据。
 
-## 这是什么
+- code/server.py：Python HTTP 服务，另含其他业务模块，完整运行需原环境依赖（包括 expense_flow）。
+- code/video_schedule_dashboard.html：核心 HTML/CSS/JS。
+- code/video_schedule_parser.py：Excel 排期解析器。
+- data_schema.md：字段说明，不列真实月份、员工名单。
 
-HRPM = 视频部人员项目一体化管理平台，跑在 8765 端口。
-**注意：HRPM 不是独立项目**，后端代码混在一个大 `server.py` 里（该文件还包含工作台门户、婚礼CRM、石化/采一/采四任务平台、SSO 登录等模块）。
+## 安全配置
+统一账号登录仍读取本地 users.json、sessions.json；不要上传这些文件。
+独立医院登录使用环境变量 HRPM_HOSPITAL_AUTH_USER、HRPM_HOSPITAL_AUTH_PASS，两者都非空时才可验证，未配置即拒绝登录。历史遗留的 AUTH、VIDEO_AUTH、EOS_AUTH 配置也只从对应 HRPM_* 环境变量读取。门户链接由 HRPM_PORTAL_ORIGIN 设置，未配置使用 example.invalid，避免开发环境误跳生产站点。
 
-## 文件说明
+原人名及外部账号名统一替换为示例标识，保留现有匿名员工编号及别名关系；生产部署必须通过私有配置恢复合法业务身份映射，不可直接用脱敏开发副本覆盖生产配置。
 
-| 文件 | 大小 | 说明 |
-|---|---|---|
-| `code/server.py` | 338 KB | **后端全部代码**（6500 行）。HRPM 相关路由和业务逻辑在里面，同时含其他模块 |
-| `code/video_schedule_dashboard.html` | 164 KB | HRPM 前端单页（HTML+CSS+JS 全内联） |
-| `code/video_schedule_parser.py` | 11 KB | 排期数据解析器 |
-| `data_schema.md` | - | 数据结构字段说明（**无任何真实值**） |
-
-## 脱敏说明
-
-已做的事：
-- **所有真实人名替换为「员工01」「员工02」…**，共 40 人，映射一致（同一人在所有文件里同一编号）
-- 已确认代码里**没有硬编码的密码/密钥/token**（密码存在独立的 `identity.json`，不在源码中）
-- 未包含任何数据文件（数据 5.1 GB 全在备份目录，一行代码都没进包）
-
-保留未改：
-- 服务器路径 `/home/ubuntu/...`（无敏感信息）
-- 监听地址 `127.0.0.1` / `0.0.0.0`
-- 中文字符串常量（业务词汇）
-
-## HRPM 关键代码位置（server.py）
-
-- `VIDEO_DIR` / `VIDEO_DATA_FILE` / `VIDEO_DASHBOARD_FILE` — 常量定义（文件开头）
-- `_petro_write_hrpm` / `_petro_write_hrpm_post` / `_petro_write_hrpm_project` — 从任务平台写 HRPM
-- `_petro_hrpm_name` — 项目名生成规则
-- `_free_shooters_on` — 按 HRPM 排期算空闲摄影师
-- `USERS` / `ADMIN_USERS` — 权限白名单（人名已脱敏）
-
-## 架构
-
-```
-浏览器 (video_schedule_dashboard.html)
-    ↓ fetch /api/video-schedule/*
-server.py (http.server 单文件，8765 端口)
-    ↓ 读写 JSON
-video_schedule_data.json (1.8 MB，本项目/排期/人员)
-```
-
-无框架、无数据库，纯 Python 标准库 + 单页 HTML。
+历史提交曾含未脱敏凭据，清理当前文件不等于清除历史；必须另行限制访问、轮换凭据及清理历史。严禁上传真实业务数据、凭据、会话或映射表。
