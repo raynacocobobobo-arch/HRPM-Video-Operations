@@ -3353,7 +3353,7 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                         save_video_data_file(data)
                     today = _video_today()
                     tasks = hrpm_tasks.public_tasks(data, None if role == "admin" else employee, today)
-                    self._send_json({"employee": employee, "is_admin": role == "admin", "today": today, "tasks": tasks})
+                    self._send_json({"employee": employee, "is_admin": role == "admin", "today": today, "tasks": tasks, "summary": hrpm_tasks.summarize_tasks(tasks, today)})
                 return
             elif path == "/api/video-schedule/data":
                 vdata = get_video_data_enriched()

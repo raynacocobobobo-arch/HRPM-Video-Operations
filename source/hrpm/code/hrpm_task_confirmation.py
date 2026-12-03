@@ -2,7 +2,7 @@
 import json
 import secrets
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import date, timedelta, datetime, timezone
 
 
 class TaskConflict(Exception):
@@ -99,7 +99,8 @@ def public_tasks(data, name=None, since=None):
         result.append({'task_id': a['task_id'], 'revision': a['task_revision'],
                        'month': month, 'employee': who, 'date': a.get('date', ''),
                        'time': a.get('time') or '-'.join([a.get('start', ''), a.get('end', '')]),
-                       'kind': a.get('kind', ''), 'project_no': p.get('project_no', ''),
+                       'kind': a.get('kind', ''), 'project_row': p.get('row'),
+                       'project_no': p.get('project_no', ''),
                        'project_name': p.get('name', a.get('project_name', '')),
                        'subtask': a.get('subtask_name', ''), 'content': a.get('content', ''),
                        'confirmed_at': a.get('confirmed_at', '')})
@@ -117,3 +118,39 @@ def confirm_task(data, task_id, revision, employee):
         a['confirmed_at'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
         a['confirmed_by'] = who
     return a['confirmed_at']
+
+
+def summarize_tasks(tasks, today):
+    """Aggregate actual assigned tasks, not inferred staffing requirements."""
+    tomorrow = (date.fromisoformat(today) + timedelta(days=1)).isoformat()
+    counts = {"total": 0, "confirmed": 0, "pending": 0, "urgent": 0}
+    people, projects = {}, {}
+    unlinked = dict(counts)
+
+    def add(bucket, task):
+        bucket["total"] += 1
+        if task.get("confirmed_at"):
+            bucket["confirmed"] += 1
+        else:
+            bucket["pending"] += 1
+            if task.get("date") in (today, tomorrow):
+                bucket["urgent"] += 1
+
+    for task in tasks:
+        add(counts, task)
+        person = people.setdefault(task["employee"], {"employee": task["employee"], **{k: 0 for k in counts}})
+        add(person, task)
+        row = task.get("project_row")
+        if row is None or row == "":
+            add(unlinked, task)
+            continue
+        key = (task["month"], str(row))
+        project = projects.setdefault(key, {"month": task["month"], "project_row": row,
+            "project_no": task.get("project_no", ""), "project_name": task.get("project_name", ""),
+            **{k: 0 for k in counts}, "phases": {phase: {k: 0 for k in counts} for phase in ("shoot", "post", "other")}})
+        phase = "shoot" if task.get("kind") == "拍摄" else "post" if task.get("kind") in ("剪辑", "包装") else "other"
+        add(project, task)
+        add(project["phases"][phase], task)
+    order = lambda x: (-x["urgent"], -x["pending"])
+    return {"counts": counts, "people": sorted(people.values(), key=order),
+            "projects": sorted(projects.values(), key=order), "unlinked": unlinked}

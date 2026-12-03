@@ -22,3 +22,14 @@ n=deepcopy(d); n['months']['2026-07']['staff'][0]['assignments'].append(deepcopy
 # Removed task and later recreated task cannot inherit old ID.
 n=deepcopy(d); n['months']['2026-07']['staff'][0]['assignments']=[]; reconcile_tasks(n,d); new=fixture(); reconcile_tasks(new,n); assert a(new)['task_id']!=tid
 print('9 task identity, privacy and confirmation assertions passed')
+# Same-name or same-row projects in different months must not be merged.
+tasks = [dict(task_id='a',employee='A',month='2026-07',project_row=8,project_name='Same',kind='拍摄',date='2026-07-15',confirmed_at=''),dict(task_id='b',employee='B',month='2026-07',project_row=8,project_name='Same',kind='剪辑',date='2026-07-16',confirmed_at='2026-07-15'),dict(task_id='c',employee='B',month='2026-08',project_row=8,project_name='Same',kind='包装',date='2026-08-01',confirmed_at=''),dict(task_id='d',employee='A',month='2026-07',project_row=None,project_name='Same',kind='其他',date='2026-07-16',confirmed_at='')]
+summary=summarize_tasks(tasks,'2026-07-15')
+assert summary['counts']=={'total':4,'confirmed':1,'pending':3,'urgent':2}
+assert len(summary['projects'])==2 and summary['unlinked']['pending']==1
+assert summary['projects'][0]['phases']['shoot']['pending']==1
+assert summary['projects'][0]['phases']['post']['confirmed']==1
+assert summary['people'][0]['employee']=='A' and summary['people'][0]['urgent']==2
+assert summarize_tasks([], '2026-07-15')['counts']['total']==0
+assert public_tasks(d,'A')[0]['project_row']==8
+print('7 aggregate assertions passed')
