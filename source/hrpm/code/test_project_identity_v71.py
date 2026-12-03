@@ -7,8 +7,8 @@ from pathlib import Path
 source = Path(__file__).with_name("server.py").read_text(encoding="utf-8")
 tree = ast.parse(source)
 names = {"_VideoSyncConflict", "_ensure_video_project_uids", "_video_copy_target",
-         "_preserve_video_billing", "_upsert_staff_assignment"}
-namespace = {"json": json}
+         "_preserve_video_billing", "_upsert_staff_assignment", "_enrich_video_links"}
+namespace = {"json": json, "_ensure_video_defaults": lambda data: data}
 exec(compile(ast.Module(body=[n for n in tree.body if getattr(n, "name", "") in names], type_ignores=[]), "server.py", "exec"), namespace)
 ensure = namespace["_ensure_video_project_uids"]
 target = namespace["_video_copy_target"]
@@ -66,6 +66,34 @@ class IdentityTests(unittest.TestCase):
         self.assertEqual(rec["content"], "修改")
         upsert(person, "2026-07-15", "L", "09:00", "12:00", "拍摄", "修改", 9, "Q")
         self.assertNotIn("custom_amount", person["assignments"][0])
+
+    def test_read_view_explicit_only(self):
+        day = "2026-07-15"
+        a = {"date": day, "content": "同名项目 内部工作"}
+        b = {"date": day, "project_row": 8, "content": "明确任务"}
+        c = {"date": day, "project_row": 9, "content": "重复行号"}
+        projects = [{"row": 8, "name": "同名项目"}, {"row": 7, "name": "同名项目"},
+                    {"row": 9, "name": "重复"}, {"row": 9, "name": "重复2"}]
+        d = {"months": {"2026-07": {"projects": projects, "staff": [{"name": "甲", "assignments": [a,b,c]}]}}}
+        namespace["_enrich_video_links"](d)
+        self.assertFalse(a.get("project_row"))
+        self.assertEqual(len(projects[0]["staff_by_date"][day]), 1)
+        self.assertFalse(projects[1]["staff_by_date"])
+        self.assertFalse(projects[2]["staff_by_date"])
+        self.assertFalse(projects[3]["staff_by_date"])
+
+    def test_unlinked_subtask_and_zero_billing(self):
+        day = "2026-07-15"
+        child = {"date": day, "project_row": 8, "subtask_id": "S", "content": "旧子任务"}
+        main = {"date": day, "project_row": 8, "link_id": "L", "billing": "自定义",
+                "custom_amount": 0, "equipment": "自带设备"}
+        person = {"assignments": [child, main]}
+        upsert(person, day, "L", "09:00", "12:00", "拍摄", "新内容", 8, "P")
+        self.assertIn(child, person["assignments"])
+        rec = next(a for a in person["assignments"] if a.get("link_id") == "L")
+        self.assertEqual(rec["custom_amount"], 0)
+        self.assertEqual(rec["billing"], "自定义")
+        self.assertEqual(rec["equipment"], "自带设备")
 
 if __name__ == "__main__":
     unittest.main()
