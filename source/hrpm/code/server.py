@@ -2387,6 +2387,37 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                 result[unquote_plus(k)] = unquote_plus(v)
         return result
 
+    def _read_video_excel_upload(self):
+        """Read one bounded multipart XLSX upload without the removed cgi module."""
+        from email import policy
+        from email.parser import BytesParser
+        ct = self.headers.get("Content-Type", "")
+        if not ct.lower().startswith("multipart/form-data") or "\r" in ct or "\n" in ct:
+            raise ValueError("请求必须为 multipart/form-data")
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except (TypeError, ValueError):
+            raise ValueError("无效的上传长度")
+        if length <= 0:
+            raise ValueError("未收到Excel文件")
+        if length > 32 * 1024 * 1024:
+            raise OverflowError("Excel上传请求不能超过32MB")
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            raise ValueError("上传数据不完整")
+        msg = BytesParser(policy=policy.default).parsebytes(("Content-Type: " + ct + "\r\nMIME-Version: 1.0\r\n\r\n").encode("utf-8") + raw)
+        if not msg.is_multipart() or msg.defects:
+            raise ValueError("上传格式错误")
+        parts = [part for part in msg.iter_parts() if part.get_param("name", header="content-disposition") == "file" and part.get_filename()]
+        if len(parts) != 1:
+            raise ValueError("请选择一个Excel文件")
+        part = parts[0]
+        name = part.get_filename().replace("\\", "/").split("/")[-1]
+        content = part.get_payload(decode=True)
+        if not name.lower().endswith(".xlsx") or not content:
+            raise ValueError("只支持非空 .xlsx 文件")
+        return name, content
+
     def _read_multipart(self):
         """解析 multipart/form-data → (fields, files)。files=[{name, filename, content_type, data}]"""
         length = int(self.headers.get("Content-Length", 0))
@@ -6140,20 +6171,25 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
 
         if path == "/api/video-schedule/import":
             try:
-                import cgi, shutil
+                import shutil, zipfile
+                try:
+                    fn, content = self._read_video_excel_upload()
+                    with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                        entries = archive.infolist()
+                        if len(entries) > 10000 or sum(x.file_size for x in entries) > 256 * 1024 * 1024:
+                            raise OverflowError("Excel解压内容过大")
+                        if "xl/workbook.xml" not in archive.namelist():
+                            raise ValueError("不是有效的Excel工作簿")
+                except OverflowError as e:
+                    self._send_json({"error": str(e)}, 413); return
+                except (ValueError, zipfile.BadZipFile) as e:
+                    self._send_json({"error": "Excel文件无效：" + str(e)}, 400); return
                 os.makedirs(VIDEO_UPLOAD_DIR, exist_ok=True)
                 os.makedirs(os.path.join(VIDEO_DIR, "backups"), exist_ok=True)
-                form = cgi.FieldStorage(fp=self.rfile, headers=self.headers, environ={"REQUEST_METHOD":"POST", "CONTENT_TYPE": self.headers.get("Content-Type", "")})
-                item = form["file"] if "file" in form else None
-                if item is None or not getattr(item, "filename", ""):
-                    self._send_json({"error": "未收到Excel文件"}, 400); return
-                fn = os.path.basename(item.filename)
-                if not fn.lower().endswith(".xlsx"):
-                    self._send_json({"error": "只支持 .xlsx 文件"}, 400); return
-                ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+                ts = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
                 upload_path = os.path.join(VIDEO_UPLOAD_DIR, f"{ts}_{fn}")
                 with open(upload_path, "wb") as f:
-                    shutil.copyfileobj(item.file, f)
+                    f.write(content)
                 old_data = None
                 if os.path.exists(VIDEO_DATA_FILE):
                     bak = os.path.join(VIDEO_DIR, "backups", f"video_schedule_data_before_import_{ts}.json.bak")
@@ -6161,7 +6197,10 @@ document.getElementById('loginForm').addEventListener('submit',function(){var bt
                     old_data = load_video_data_file()
                 sys.path.insert(0, VIDEO_DIR)
                 from video_schedule_parser import parse_workbook, build_summary
-                new_data = parse_workbook(upload_path)
+                try:
+                    new_data = parse_workbook(upload_path)
+                except (ValueError, KeyError, zipfile.BadZipFile, OSError) as e:
+                    self._send_json({"error": "无法解析Excel，请检查工作簿格式"}, 400); return
                 if not any(m.get("dates") for m in new_data.get("months", {}).values()):
                     self._send_json({"error": "Excel 未识别到有效排期日期，原数据未修改"}, 400); return
                 # Existing linked records depend on project row numbers; a workbook may reorder them.
